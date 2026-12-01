@@ -2,6 +2,7 @@
 // Everything is a pure function of scroll progress, so scrolling up un-builds just as smoothly.
 import * as THREE from 'three';
 import { buildModel, hexGeo, stages, dims, N, fmt } from './scene.js';
+import LOGO from './data/logo.json';
 import bo from './data/buildout.json';
 
 const clamp = (k) => Math.min(1, Math.max(0, k));
@@ -11,6 +12,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const D2R = Math.PI / 180;
 
 /* ---------------------------------------------------------------- timeline (progress 0..1) */
+const P_LOGO = .042;                   // 0 → P_LOGO: the HOMABLE logo lies down and becomes the staked footprint
 const P_FRAME0 = .06, P_FRAME1 = .60, P_ENC1 = .80, P_CAM = .88, P_REAL0 = .86, P_REAL1 = .93, P_DUSK0 = .955, P_DUSK1 = .99;
 const SPAN = (P_FRAME1 - P_FRAME0) / (N - 1);
 const stageStart = (s) => P_FRAME0 + (s - 1) * SPAN;
@@ -42,19 +44,25 @@ function camAt(p) {
   return o;
 }
 
-export function initStory() {
+// opt.preview: no scrolling, the caller draws frames with the returned draw(p) (the share video, preview.html).
+// opt.center: the logo starts centred in the frame (height opt.logoH × frame height) instead of right of the headline.
+export function initStory(opt = {}) {
+  const DUM = document.createElement('div');                 // stands in for page furniture the preview page doesn't have
+  const $ = (id) => document.getElementById(id) || DUM;
   const sec = document.getElementById('story');
   const box = document.getElementById('stage-box');
   const canvas = document.getElementById('story-canvas');
+  if (!document.getElementById('morph')) canvas.insertAdjacentHTML('afterend',
+    `<svg id="morph" aria-hidden="true"><polygon id="mo-out" points="${LOGO.outline.map((q) => q.join(',')).join(' ')}" fill="none" stroke="#141414" stroke-linejoin="miter" stroke-miterlimit="12"/>` +
+    `<line id="mo-line" stroke="#141414"/><g id="mo-text" fill="#141414">${LOGO.text}</g></svg>`);
   const PLACES = { laguna: ['laguna-day', 'laguna-dusk'], lake: ['lake-day', 'lake-dusk'] };
   let place = 'laguna';
-  const imgs = Object.fromEntries(Object.entries(PLACES).map(([k, [d, n]]) => [k, [document.getElementById(d), document.getElementById(n)]]));
-  const placeSeg = document.getElementById('place');
+  const imgs = Object.fromEntries(Object.entries(PLACES).map(([k, [d, n]]) => [k, [$(d), $(n)]]));
+  const placeSeg = $('place');
   placeSeg.addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b) return; place = b.dataset.place;
     [...placeSeg.children].forEach((x) => x.setAttribute('aria-pressed', x === b)); lastKey = ''; dirty = true;
   });
-  const $ = (id) => document.getElementById(id);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -72,6 +80,47 @@ export function initStory() {
     new THREE.Vector3(-W / 2, .3, D / 2), new THREE.Vector3(W / 2, .3, D / 2), new THREE.Vector3(W / 2, .3, -D / 2), new THREE.Vector3(-W / 2, .3, -D / 2)]),
     new THREE.LineDashedMaterial({ color: 0x1f6f8b, dashSize: 14, gapSize: 9, transparent: true, opacity: 0 }));
   fp.computeLineDistances(); scene.add(fp);
+  const SX = 311 - (dims.xmin + dims.xmax) / 2;                       // centre line of the 40 in. brick wall
+  const wl = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(SX, .4, -D / 2), new THREE.Vector3(SX, .4, D / 2)]),
+    new THREE.LineDashedMaterial({ color: 0x9b3e2b, dashSize: 14, gapSize: 9, transparent: true, opacity: 0 }));
+  wl.computeLineDistances(); scene.add(wl);
+  grid.material.transparent = true;
+
+  // the logo morph: outline → footprint, centre line → the brick wall, the name fades away
+  const mo = $('morph'), moOut = $('mo-out'), moLine = $('mo-line'), moText = $('mo-text');
+  const [LW, LH] = LOGO.vb, LO = LOGO.outline, LC = LOGO.cline;
+  const FP = [[-W / 2, D / 2], [-W / 2, -D / 2], [SX, -D / 2], [W / 2, -D / 2], [W / 2, D / 2]];   // BL, EL, apex, ER, BR
+  const FC = [[SX, -D / 2], [SX, D / 2]];
+  const v3 = new THREE.Vector3();
+  const toScreen = ([x, z]) => { v3.set(x, .3, z).project(cam); return [(v3.x + 1) / 2 * bw, (1 - v3.y) / 2 * bh]; };
+  const mix = (a, b, t) => a + (b - a) * t;
+  const mixCol = (a, b, t) => '#' + [0, 2, 4].map((i) => Math.round(mix(parseInt(a.substr(i + 1, 2), 16), parseInt(b.substr(i + 1, 2), 16), t)).toString(16).padStart(2, '0')).join('');
+  function logoRect() {                                     // where the logo stands before it lies down
+    const wide = !document.documentElement.classList.contains('tall');
+    if (opt.center) { const Hs = Math.min(bh * (opt.logoH || .5), bw * .4); return { sc: Hs / LH, cx: bw / 2, cy: bh / 2, LW, LH }; }
+    const Hs = wide ? Math.min(bh * .44, bw * .28) : Math.min(bh * .56, bw * .62);
+    return { sc: Hs / LH, cx: wide ? bw * .72 : bw / 2, cy: bh * (wide ? .5 : .45), LW, LH };
+  }
+  function morph(p) {
+    const fade = 1 - smooth((p - P_LOGO) / .012);
+    mo.style.opacity = fade; mo.style.visibility = fade > .001 ? 'visible' : 'hidden';
+    if (fade <= .001) return;
+    const r = logoRect(), sc = r.sc, cx = r.cx, cy = r.cy;
+    const L = ([u, v]) => [cx + (u - LW / 2) * sc, cy + (v - LH / 2) * sc];
+    const k = smooth(clamp(p / P_LOGO)), kk = k * k * (3 - 2 * k);
+    const P = LO.map((q, i) => { const a = L(q), b = toScreen(FP[i]); return [mix(a[0], b[0], kk), mix(a[1], b[1], kk)]; });
+    const C = LC.map((q, i) => { const a = L(q), b = toScreen(FC[i]); return [mix(a[0], b[0], kk), mix(a[1], b[1], kk)]; });
+    moOut.setAttribute('points', P.map((q) => q.map((n) => n.toFixed(1)).join(',')).join(' '));
+    moLine.setAttribute('x1', C[0][0].toFixed(1)); moLine.setAttribute('y1', C[0][1].toFixed(1));
+    moLine.setAttribute('x2', C[1][0].toFixed(1)); moLine.setAttribute('y2', C[1][1].toFixed(1));
+    const w = mix(LOGO.sw * sc, 2.2, smooth(k / .8));
+    moOut.setAttribute('stroke-width', w.toFixed(2)); moLine.setAttribute('stroke-width', w.toFixed(2));
+    moOut.setAttribute('stroke', mixCol('#141414', '#1f6f8b', smooth((k - .55) / .45)));
+    moLine.setAttribute('stroke', mixCol('#141414', '#9b3e2b', smooth((k - .4) / .5)));
+    const [tx0, ty0] = L([0, 0]);
+    moText.setAttribute('transform', `translate(${tx0.toFixed(1)} ${ty0.toFixed(1)}) scale(${sc.toFixed(4)})`);
+    moText.style.opacity = 1 - smooth(k / .22);
+  }
 
   // enclosure layers (same geometry as the photoreal references)
   const ENC_COL = { wall: '#ece8e0', deck: '#d6d0c4', floor: '#ece7dc', spine: '#9b3e2b', roof: '#4f5357', glass: '#9fc4d6', door: '#26272a', idoor: '#f1efe9' };
@@ -99,6 +148,7 @@ export function initStory() {
     if (bw / bh > 16 / 9) { fw = bw; fh = bw * 9 / 16; ox = 0; oy = (fh - bh) / 2; }
     else { fh = bh; fw = bh * 16 / 9; oy = 0; ox = (fw - bw) / 2; }
     renderer.setSize(bw, bh, false);
+    mo.setAttribute('width', bw); mo.setAttribute('height', bh); mo.setAttribute('viewBox', `0 0 ${bw} ${bh}`);
     cam.aspect = fw / fh; cam.setViewOffset(fw, fh, ox, oy, bw, bh); cam.updateProjectionMatrix();
     dirty = true;
   }
@@ -167,14 +217,17 @@ export function initStory() {
         o.g.position.y = o.drop ? (1 - e) * 50 : 0;
       });
     });
-    fp.material.opacity = .85 * smooth(p / .02) * (1 - smooth((p - stageStart(2)) / SPAN));
-    grid.material.opacity = 1;
+    const land = smooth((p - P_LOGO + .006) / .012) * (1 - smooth((p - stageStart(2)) / SPAN));
+    fp.material.opacity = .85 * land; wl.material.opacity = .9 * land;
+    grid.material.opacity = smooth(p / P_LOGO);
     // camera
     const c = camAt(p), th = c.th * D2R, el = c.el * D2R;
+    if (!opt.center && !document.documentElement.classList.contains('tall')) c.tx += -330 * (1 - smooth(p / P_FRAME0));
     cam.position.set(c.tx + Math.sin(th) * Math.cos(el) * c.r, c.ty + Math.sin(el) * c.r, Math.cos(th) * Math.cos(el) * c.r);
     cam.lookAt(c.tx, c.ty, 0);
     if (cam.fov !== c.fov) { cam.fov = c.fov; cam.updateProjectionMatrix(); }
     renderer.render(scene, cam);
+    morph(p);
     // photoreal
     const rk = smooth((p - P_REAL0) / (P_REAL1 - P_REAL0)), dk = smooth((p - P_DUSK0) / (P_DUSK1 - P_DUSK0));
     for (const [k, [d, n]] of Object.entries(imgs)) { d.style.opacity = k === place ? rk : 0; n.style.opacity = k === place ? dk : 0; }
@@ -208,6 +261,8 @@ export function initStory() {
     if (Math.abs(target - shown) < .0004) shown = target;
     if (shown !== tick.last || dirty) { draw(shown); tick.last = shown; dirty = false; }
   }
+  layout();
+  if (opt.preview) return { draw, layout, logoRect, size: () => [bw, bh] };
   addEventListener('resize', layout);
-  layout(); tick();
+  tick();
 }

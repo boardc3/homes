@@ -7,14 +7,14 @@ const STUDIES = [
   ['Charcoal slate', 'Slate ledgestone wall'], ['Granite and red brick', 'Red brick wall'], ['Basalt and white brick', 'Basalt wall'], ['Warm sandstone', 'Sandstone wall'],
   ['Honey limestone and hex tile', 'Red-brown brick wall'], ['Clinker brick', 'Clinker brick wall'], ['Basketweave brick', 'Fieldstone wall'], ['Terrazzo', 'White limewashed brick wall'],
   ['Farmhouse buff brick', 'Fieldstone wall'], ['Gray limestone', 'Charcoal brick wall'], ['Terracotta tile', 'Honey sandstone wall'], ['Marble-look porcelain', 'Pale gray-white brick wall'],
-].map(([palette, wall], i) => ({ n: i + 1, palette, wall, place: PLACES[Math.floor(i / 4)], corner: CORNERS[i % 4], f: `ghc-finish-${String(i + 1).padStart(2, '0')}` }));
+].map(([palette, wall], i) => ({ n: i + 1, palette, wall, place: PLACES[Math.floor(i / 4)], corner: CORNERS[i % 4], f: `homable-finish-${String(i + 1).padStart(2, '0')}` }));
 
 export function initFinishes() {
   const $ = (id) => document.getElementById(id);
   const grid = $('fin-grid'), tabs = $('fin-tabs'), box = $('fin-box');
   grid.innerHTML = STUDIES.map((s, i) => `
     <button class="fin" data-i="${i}" data-place="${s.place}" aria-label="Open study ${s.n}: ${s.palette}, ${s.wall.toLowerCase()}, ${s.place}">
-      <img src="/media/${s.f}-1280.webp" alt="" loading="lazy" decoding="async">
+      <img src="/media/${s.f}-1280.webp" alt="${s.palette}: ${s.wall.toLowerCase()}, ${s.place} (conceptual rendering)" width="1280" height="720" loading="lazy" decoding="async">
       <span><b>${s.palette}</b><i>${s.wall} · ${s.place}</i></span>
     </button>`).join('');
   tabs.innerHTML = ['All', ...PLACES].map((p, i) => `<button data-p="${p}" aria-pressed="${i === 0}">${p}</button>`).join('');

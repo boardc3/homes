@@ -1,2 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://www.mydwell.io/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+<url><loc>https://www.mydwell.io/</loc><lastmod>2026-12-01</lastmod>
+<image:image><image:loc>https://www.mydwell.io/media/homable-laguna-dusk.jpg</image:loc></image:image>
+<image:image><image:loc>https://www.mydwell.io/media/homable-laguna-day.webp</image:loc></image:image>
+<image:image><image:loc>https://www.mydwell.io/media/homable-lake-dusk.webp</image:loc></image:image>
+<image:image><image:loc>https://www.mydwell.io/brand/og-image-v6.jpg</image:loc></image:image>
+<video:video><video:thumbnail_loc>https://www.mydwell.io/media/homable-build-v6.jpg</video:thumbnail_loc><video:title>Bare ground to finished frame, in 21 seconds</video:title><video:description>The Homable house’s steel frame going up stage by stage, from the staked footprint to the finished frame.</video:description><video:content_loc>https://www.mydwell.io/media/homable-build-v6.mp4</video:content_loc><video:duration>21</video:duration><video:publication_date>2026-12-01T12:00:00-08:00</video:publication_date><video:family_friendly>yes</video:family_friendly></video:video>
+</url></urlset>

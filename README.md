@@ -1,10 +1,12 @@
-# GHC · Good House Co — build presentation site (repo: homes)
+# HOMABLE — build presentation site (repo: homes)
 
 Live: https://www.mydwell.io (Vercel project `homes`, deploys on every push to `main`).
 
 One guided scroll story, then the technical set:
 
-1. **Story** (`src/story.js`): a sticky stage driven only by scroll position. Chapter 1 bare ground with the staked
+1. **Story** (`src/story.js`): a sticky stage driven only by scroll position. It opens on the HOMABLE logo, large,
+   beside the headline; the first scroll lays it down on the grid: the house outline becomes the staked footprint, the
+   centre line becomes the line of the brick wall, and the name fades. Chapter 1 bare ground with the staked
    footprint, chapter 2 the 10 frame steps with running tube totals, chapter 3 the enclosure (deck, glass and interior
    walls with doors, roofs, the brick wall with its two walk-through arches), chapter 4 a crossfade into the photoreal
    rendering made from the exact same camera (`CAM_A` = `refs/v5_A_lake_ne.png`): Laguna Beach by day, then sunset, or
@@ -35,28 +37,48 @@ then `python3 tools/floorplan.py`. Earlier roofs: `tools/export_model_shed.py`, 
 Renderings: massing references from the model (`refs.html` + `src/refs.js`, shot with `python3 tools/refshots.py OUTDIR`,
 dev server on :4175), then nano_banana_pro locked to each reference. Prompts are in `prompts/`.
 
-## Brand — GHC · Good House Co
+## Brand — HOMABLE
 
-- **Mark**: the house end-on as one line: the gable of the living wing on the left, the brick wall (brick-red bar, with
-  the walk-through arch at its foot) rising above both roofs, the shed roof of the bedroom wing on the right, all on one
-  deck line.
-- **Wordmark**: "GHC" in Fraunces 600, with "GOOD HOUSE CO" beneath, letter-spaced to the same width; outlined to
-  paths, so the logo never depends on a web font (Fraunces: SIL Open Font License).
-- **Colours**: Ink #14171A · Paper #F3F0E8 · Brick #9B3E2B · Mute #5D6166.
-- **Files**: `public/brand/` — ghc-logo(.svg / -light), ghc-mark(-light), favicon.svg / -32.png, apple-touch-icon,
-  icon-192/512, og-image-v5.jpg. Regenerate: `python3 tools/brand.py && python3 tools/brand_raster.py`, then
-  `python3 tools/build_index.py` (writes `index.html` from `tools/index.template.html` with the logo inlined).
+- **Logo** (the Heavy Outline): a house drawn as one heavy outline, short walls and a steep gable, a centre line
+  dropping from the apex, and HOMABLE in Oswald 600 filling the box. One flat colour throughout: black on light
+  surfaces, white on dark ones. Outlined to paths, so it never depends on a web font (Oswald: SIL Open Font License).
+- **Colours**: Ink #141414 · Paper #F3F0E8 · Brick #9B3E2B.
+- **Files**: `public/brand/` — homable-logo.svg (black), homable-logo-white.svg, homable-mark.svg (the house alone),
+  favicon.svg / -32.png / `/favicon.ico`, apple-touch-icon, icon-192/512, homable-logo-512.png (structured-data logo),
+  og-image-v6.jpg. Regenerate: `python3 tools/brand.py && python3 tools/brand_raster.py`, then
+  `python3 tools/build_index.py` (writes `index.html` from `tools/index.template.html` with the logo and the hero
+  morph overlay inlined). `tools/brand.py` also writes `src/data/logo.json`, the geometry the morph animates.
 
-## Link previews (iMessage, Slack, social)
+## Videos
 
-- `og:video` → `public/media/ghc-preview-v5.mp4` (12.5 s seamless loop, 960x540, ~1 MB): Laguna at sunset, the house
-  lifts away to the empty hillside (`ghc-laguna-empty-dusk.jpg`), the steel frame draws itself on the site from the
-  photograph's own camera, the finished house resolves in place, then the suburban street, the living room and the lake.
-- `og:image` → `public/brand/og-image-v5.jpg` (1200x630). All preview URLs are absolute to `https://www.mydwell.io`.
-- Re-record: dev server on :4175, `python3 tools/recpreview.py`, then
-  `ffmpeg -framerate 30 -i /tmp/pv/f%04d.jpg -vf scale=960:540 -c:v libx264 -crf 24 -pix_fmt yuv420p -movflags +faststart`.
-- Media under `/media/` is served with a one-year immutable cache: bump the filename (`-v5`…) on every change.
-- Previews need the site to be public (no Vercel Authentication).
+Both carry a light white, semi-transparent HOMABLE logo in the lower right for their whole length.
+
+- **Share video** (`og:video` → `public/media/homable-preview-v6.mp4`, 14 s seamless loop, 960x540): the logo as a
+  dimensional white sign on a brick wall (`homable-brick.jpg`) → the letters press flat and the brick gives way to
+  paper → the logo lies down on the grid as the footprint (the site's own scroll story, drawn frame by frame) → the steel
+  frame → deck, glass, roofs, brick → the finished home above Laguna Beach by day, then at sunset, with the price →
+  back to the brick. `preview.html` + `src/preview.js`.
+- **Build film** (`public/media/homable-build-v6.mp4`, 21.4 s): `film.html` + `src/film.js`.
+- Re-record (dev server on :4175):
+
+```
+python3 tools/recpreview.py 0 420
+ffmpeg -y -framerate 30 -i /tmp/pv/f%04d.jpg -vf scale=960:540 -c:v libx264 -preset veryfast -crf 24 -profile:v high -pix_fmt yuv420p -movflags +faststart public/media/homable-preview-v7.mp4
+python3 tools/rec.py 0 -1
+ffmpeg -y -framerate 24 -i /tmp/frames/f%04d.jpg -c:v libx264 -preset veryfast -crf 22 -pix_fmt yuv420p -movflags +faststart public/media/homable-build-v7.mp4
+```
+
+- Media under `/media/` is served with a one-year immutable cache: bump the filename (`-v6`…) on every change.
+
+## Search and link previews
+
+- Title, description, canonical (`https://www.mydwell.io/`), robots, Open Graph (image 1200x630 + video) and Twitter
+  cards in `tools/index.template.html`. Structured data is one JSON-LD `@graph`: Organization (with logo), WebSite,
+  WebPage, Product (the house, $100,000 offer, bedrooms and areas) and VideoObject (the build film).
+- `public/sitemap.xml` (with image and video entries), `public/robots.txt`, `public/404.html` (a real 404, no
+  catch-all rewrite), and `vercel.json` sends `X-Robots-Tag: noindex` on any `*.vercel.app` host so only the real
+  domain is indexed. `film.html`, `preview.html` and `refs.html` are recording pages, not in the build.
+- None of it reaches Google or link previews while Vercel password protection is on: crawlers get a 401.
 
 ## Ship it
 

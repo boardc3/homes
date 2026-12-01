@@ -1,80 +1,65 @@
-// iMessage / social preview: a seamless loop. Laguna at sunset -> the house lifts away to bare hillside ->
-// the steel frame draws itself on the real site (camera matched to the photograph) -> the finished house
-// resolves in place -> the same house on a suburban street, inside, by a mountain lake -> back to Laguna.
+// The share video (iMessage / social preview, og:video), a seamless loop that tells the hero story in 14 seconds:
+// the HOMABLE logo as a dimensional sign on a brick wall → it presses flat, the brick gives way to paper → the logo
+// lies down on the grid and becomes the staked footprint and the brick wall's centre line → the steel frame goes up →
+// deck, glass, roofs, brick → the camera settles on the Laguna view and the finished home resolves, day then dusk →
+// back to the brick. The middle is the site's own scroll story (src/story.js), drawn frame by frame.
 import '@fontsource/fraunces/600.css';
-import * as THREE from 'three';
-import { buildModel, N } from './scene.js';
+import { initStory } from './story.js';
+import LOGO from './data/logo.json';
 const $ = (id) => document.getElementById(id);
 const clamp = (k) => Math.min(1, Math.max(0, k));
 const smooth = (k) => { k = clamp(k); return k * k * (3 - 2 * k); };
-const ease = (k) => 1 - Math.pow(1 - clamp(k), 3);
 
-const canvas = $('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(1); renderer.setClearColor(0x000000, 0);
-const scene = new THREE.Scene();
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a6a, 1.1));
-const CAM_A = { pos: [760, 120, -880], tgt: [-10, 95, 0], fov: 40 };     // the camera the Laguna renderings were made from
-const cam = new THREE.PerspectiveCamera(CAM_A.fov, 16 / 9, 2, 9000);
-cam.position.set(...CAM_A.pos); cam.lookAt(...CAM_A.tgt);
-const m = buildModel(); scene.add(m.root);
-// luminous drawing: warm white steel, brick-light spine, faint floors
-const LINE = new THREE.Color('#fff1e2'), SPINE = new THREE.Color('#f0a878');
-m.per.forEach((p) => p.items.forEach((it) => {
-  const spine = it.kind === 'col' || it.kind === 'cap', floor = it.flat;
-  it.mat = new THREE.MeshBasicMaterial({ color: spine ? SPINE : LINE, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-  it.g.children[0].material = it.mat;
-  it.lmat.color.copy(spine ? SPINE : LINE); it.lmat.depthWrite = false;
-  it.fill = floor ? .16 : spine ? .55 : .3; it.line = floor ? .55 : 1;
-}));
+const story = initStory({ preview: true, center: true, logoH: .5 });
 
-const W = 1280, H = 720;
-window.__size = (w, h) => {
-  renderer.setSize(w, h, false);
-  // cover-fit the 16:9 camera frame exactly like the photographs (object-fit: cover)
-  const fw = Math.max(w, h * 16 / 9), fh = fw * 9 / 16;
-  cam.aspect = 16 / 9; cam.setViewOffset(fw, fh, (fw - w) / 2, (fh - h) / 2, w, h); cam.updateProjectionMatrix();
-};
-window.__size(W, H);
+// the dimensional sign: white face, a short return in warm grey, a soft cast shadow on the brick
+const [LW, LH] = LOGO.vb, SW = LOGO.sw;
+const body = `<polygon points="${LOGO.outline.map((q) => q.join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width="${SW}" stroke-linejoin="miter" stroke-miterlimit="12"/>` +
+  `<line x1="${LOGO.cline[0][0]}" y1="${LOGO.cline[0][1]}" x2="${LOGO.cline[1][0]}" y2="${LOGO.cline[1][1]}" stroke="currentColor" stroke-width="${SW}"/><g fill="currentColor">${LOGO.text}</g>`;
+const RET = 7;                                                     // layers in the return (letter depth)
+const sign = $('sign');
+sign.setAttribute('viewBox', `0 0 ${LW} ${LH}`);
+sign.innerHTML = `<defs><g id="lg">${body}</g><filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.6"/></filter></defs>` +
+  `<use id="sh" href="#lg" style="color:#1d0904" filter="url(#blur)"/>` +
+  Array.from({ length: RET }, (_, i) => `<use class="ret" href="#lg" style="color:${['#b9b0a4', '#bdb4a8', '#c2b9ad', '#c7beb2', '#ccc4b8', '#d2cabf', '#d8d1c6'][i]}"/>`).join('') +
+  `<use id="face" href="#lg" style="color:#fbf8f2"/>`;
+const rets = [...sign.querySelectorAll('.ret')], sh = $('sh'), face = $('face'), wall = $('brick').querySelector('img');
 
-// timeline, seconds
-const T = 12.5;
-const HERO_OUT = [1.5, 2.3];                 // house lifts away
-const B0 = 2.2, STEP = .4;                   // stage s (1..N-1) starts at B0 + (s-1)*STEP
-const BUILT = B0 + (N - 2) * STEP + .6;
-const HERO_IN = [BUILT + .15, BUILT + 1.15]; // the finished house resolves in place
-const LINES_OUT = [BUILT + .5, BUILT + 1.5];
-const L = [7.9, 9.05, 10.2], LX = .4, LHOLD = 1.15;
-const END = [11.25, 11.8];                   // back to Laguna
+function place() {
+  const r = story.logoRect();
+  Object.assign(sign.style, { left: `${r.cx - r.LW / 2 * r.sc}px`, top: `${r.cy - r.LH / 2 * r.sc}px`, width: `${r.LW * r.sc}px`, height: `${r.LH * r.sc}px` });
+}
+window.__size = (w, h) => { story.layout(); place(); };
+
+// timeline, seconds → story progress
+const T = 14;
+const KN = [[0, 0], [2.4, 0], [3.9, .042], [4.3, .06], [8.6, .60], [10.2, .80], [11.4, .93], [12.0, .99], [T, .99]];
+function prog(t) {
+  for (let i = 0; i < KN.length - 1; i++) {
+    const [t0, p0] = KN[i], [t1, p1] = KN[i + 1];
+    if (t <= t1) return p0 + (p1 - p0) * clamp((t - t0) / (t1 - t0));
+  }
+  return KN[KN.length - 1][1];
+}
 window.__ptotal = T;
 window.__pv = (t) => {
-  // stage drift: slow push in, eased back out to frame 0 for a seamless loop
-  const s = t <= T - 1.25 ? 1 + .045 * smooth(t / 7.6) : 1.045 - .045 * smooth((t - (T - 1.25)) / 1.25);
-  $('stage').style.transform = `scale(${s})`;
-  const heroA = t < HERO_IN[0] ? 1 - smooth((t - HERO_OUT[0]) / (HERO_OUT[1] - HERO_OUT[0])) : smooth((t - HERO_IN[0]) / (HERO_IN[1] - HERO_IN[0]));
-  $('hero').style.opacity = heroA;
-  $('plate').style.opacity = t < HERO_OUT[0] - .05 ? 0 : 1;
-  $('plate').style.filter = `brightness(${1 - .2 * smooth((t - HERO_OUT[0]) / 1.2)})`;
-  // the frame, stage by stage
-  const lineA = 1 - smooth((t - LINES_OUT[0]) / (LINES_OUT[1] - LINES_OUT[0]));
-  m.per.forEach((p, si) => {
-    if (si === 0) return;
-    const t0 = B0 + (si - 1) * STEP, n = p.items.length, spread = STEP * .7;
-    p.items.forEach((it, k) => {
-      const a = clamp((t - t0 - (n > 1 ? k * spread / (n - 1) : 0)) / .35), e = ease(a);
-      it.g.visible = a > .002 && lineA > .002;
-      it.mat.opacity = e * it.fill * lineA; it.lmat.opacity = e * it.line * lineA;
-      it.g.position.y = it.flat ? 0 : (1 - e) * 40;
-    });
-  });
-  // the house in other places
-  L.forEach((l0, i) => {
-    const el = $('l' + i), k = clamp((t - l0) / (LHOLD + LX));
-    let a = smooth((t - l0) / LX);
-    if (i < L.length - 1) a *= t < L[i + 1] + LX ? 1 : 0; else a *= 1 - smooth((t - END[0]) / (END[1] - END[0]));
-    el.style.opacity = a;
-    el.style.transform = `scale(${1.02 + .06 * k}) translateX(${(i % 2 ? -1 : 1) * 1.2 * k}%)`;
-  });
-  renderer.render(scene, cam);
+  // the sign: presses flat (1.0–1.7 s), the brick gives way (1.5–2.4 s); it all comes back for the loop (13.4–14 s)
+  const back = smooth((t - 13.4) / .6);
+  const depth = Math.max(1 - smooth((t - 1.0) / .6), back);
+  const brickA = Math.max(1 - smooth((t - 1.45) / .85), back);
+  const ink = smooth((t - 1.5) / .8) * (1 - back);              // the face turns from white paint to the ink line underneath
+  face.style.color = `rgb(${[251, 248, 242].map((c, i) => Math.round(c + ([20, 20, 20][i] - c) * ink)).join(',')})`;
+  sign.style.visibility = t > 2.35 && back <= 0 ? 'hidden' : 'visible';
+  rets.forEach((u, i) => u.setAttribute('transform', `translate(${((RET - i) * .5 * depth).toFixed(2)} ${((RET - i) * .62 * depth).toFixed(2)})`));
+  sh.setAttribute('transform', `translate(${(6 * depth).toFixed(2)} ${(7.5 * depth).toFixed(2)})`); sh.style.opacity = .55 * depth;
+  wall.style.opacity = brickA;
+  // a slow push that settles before the logo lies down, and eases back out for the loop
+  const s = 1 + .05 * (1 - smooth(t / 2.4)) + .05 * back;
+  $('wrap').style.transform = `scale(${s.toFixed(5)})`;
+  story.draw(prog(t));
+  // end card over the dusk view
+  const card = smooth((t - 12.0) / .5) * (1 - back);
+  $('price').style.opacity = card; $('shade').style.opacity = card;
 };
+window.__size(innerWidth, innerHeight);
 Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]).then(() => { window.__pv(0); window.__ready = true; });

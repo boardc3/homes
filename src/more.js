@@ -7,14 +7,14 @@ const CAM = {
   I1: [[262, 152], [2, 99], 92], I2: [[40, 150], [291, 90], 92], I3: [[508, 262], [331, 226], 94],
 };
 const SLIDES = [
-  ['ghc-laguna-dusk', 'Laguna Beach', 'Sunset', 'A', 'The view is the luxury. The house is $100,000.'],
-  ['ghc-walk', 'Through the wall', 'Laguna Beach · Morning', 'W', 'The deck runs all the way round, straight through an arch in the brick wall.'],
-  ['ghc-living', 'Living room', 'Laguna Beach · Golden hour', 'I1', 'One open room under the gable, glass on three sides, stone underfoot.'],
-  ['ghc-kitchen', 'Kitchen and dining', 'Laguna Beach · Morning', 'I2', 'A full kitchen along the brick wall, the hall to the bedrooms beyond.'],
-  ['ghc-bedroom', 'Bedroom', 'Laguna Beach · First light', 'I3', 'Two bedrooms, each with its own door off the hall. Mornings arrive early.'],
-  ['ghc-street', 'Suburban street', 'Golden hour', 'N', 'It fits an ordinary lot on an ordinary street.'],
-  ['ghc-backyard', 'Backyard', 'Suburban lot · Golden hour', 'S', 'Set it behind the house you have: room for a parent, a grown kid, a tenant.'],
-  ['ghc-lake-dusk', 'Mountain lake', 'Blue hour', 'A', 'Or go far from everything. It stands on its own legs.'],
+  ['homable-laguna-dusk', 'Laguna Beach', 'Sunset', 'A', 'The view is the luxury. The house is $100,000.'],
+  ['homable-walk', 'Through the wall', 'Laguna Beach · Morning', 'W', 'The deck runs all the way round, straight through an arch in the brick wall.'],
+  ['homable-living', 'Living room', 'Laguna Beach · Golden hour', 'I1', 'One open room under the gable, glass on three sides, stone underfoot.'],
+  ['homable-kitchen', 'Kitchen and dining', 'Laguna Beach · Morning', 'I2', 'A full kitchen along the brick wall, the hall to the bedrooms beyond.'],
+  ['homable-bedroom', 'Bedroom', 'Laguna Beach · First light', 'I3', 'Two bedrooms, each with its own door off the hall. Mornings arrive early.'],
+  ['homable-street', 'Suburban street', 'Golden hour', 'N', 'It fits an ordinary lot on an ordinary street.'],
+  ['homable-backyard', 'Backyard', 'Suburban lot · Golden hour', 'S', 'Set it behind the house you have: room for a parent, a grown kid, a tenant.'],
+  ['homable-lake-dusk', 'Mountain lake', 'Blue hour', 'A', 'Or go far from everything. It stands on its own legs.'],
 ];
 // key plan: the house in plan (north up) with the camera position and its field of view
 function keyPlan(k) {

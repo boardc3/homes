@@ -10,7 +10,7 @@ h2{font-size:clamp(32px,4.4vw,58px);letter-spacing:-.015em}h3{font-size:22px;lin
 /* header */
 .top{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;justify-content:space-between;align-items:center;padding:12px clamp(16px,3.4vw,44px);
   background:rgba(243,240,232,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(20,23,26,.06)}
-.brand{display:flex;align-items:center;text-decoration:none}.brand .logo{height:30px;width:auto;display:block}
+.brand{display:flex;align-items:center;text-decoration:none}.brand .logo{height:40px;width:auto;display:block}
 .mark{width:16px;height:16px;border:2.5px solid var(--ink);border-bottom-color:var(--amber);border-radius:3px;display:inline-block;transform:rotate(45deg) scale(.8)}
 .top nav{display:flex;gap:clamp(12px,2vw,26px);font-size:12.5px;letter-spacing:.05em;text-transform:uppercase}
 .top nav a{text-decoration:none;color:var(--mute)}.top nav a:hover{color:var(--ink)}
@@ -34,7 +34,7 @@ h2{font-size:clamp(32px,4.4vw,58px);letter-spacing:-.015em}h3{font-size:22px;lin
 #cap.in{animation:capin .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes capin{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}
 #cap .k{margin:0;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
-#cap h2{font-size:clamp(24px,2.2vw,32px);margin:8px 0 8px;letter-spacing:-.01em}
+#cap .t{font-family:var(--serif,Fraunces,Georgia,serif);font-weight:600;line-height:1.08;font-size:clamp(24px,2.2vw,32px);margin:8px 0 8px;letter-spacing:-.01em}
 #cap .n{margin:0;color:#2b2f33;font-size:15px}
 #cap .c{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#cap .c:empty{display:none}
 #cap .c span{font:600 11px var(--mono);letter-spacing:.04em;padding:5px 9px;border-radius:99px;border:1px solid var(--ink)}
@@ -152,7 +152,7 @@ html.tall .place button{padding:8px 12px;font-size:11px}
 .gal-tabs button[aria-pressed=true]{background:#f1eee6;color:#14171a}
 .real{transition:opacity .5s ease}
 
-/* ---- GHC · Good House Co brand */
+/* ---- HOMABLE brand */
 .hero-logo{display:block;height:clamp(46px,6vw,78px);width:auto;margin:0 0 26px}
 html.tall .hero-logo{height:40px;margin-bottom:14px}
 #intro h1{font-weight:600;letter-spacing:-.025em}
@@ -252,3 +252,7 @@ html.tall .mslide figcaption .ml{font-size:14px;margin-bottom:8px}
 #fin-box button:hover{background:#fff;color:#14171a}#fin-box button:focus-visible{outline:2px solid var(--sand)}
 @media (max-width:1100px){.fin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.fin-grid{grid-template-columns:1fr}}
+
+/* HOMABLE: the hero logo that lies down into the footprint */
+#morph{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;will-change:opacity}
+.foot-logo{height:64px;width:auto}

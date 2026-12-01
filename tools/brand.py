@@ -1,59 +1,50 @@
-# GHC — Good House Co brand assets: the mark (the house end-on: living-wing roof rising to the brick feature wall with its
-# walk-through arch, shed-roof bedroom wing, deck line), the "GHC" wordmark with "GOOD HOUSE CO" beneath,
-# outlined from Fraunces so it never depends on a web font. Writes public/brand/*.svg.
-import os
+# HOMABLE brand assets — the Heavy Outline logo: a house drawn as one heavy outline (walls and a steep gable),
+# a centre line dropping from the apex, and HOMABLE set in Oswald 600 inside the walls. One flat colour throughout,
+# black on light surfaces, white on dark. The wordmark is outlined to paths, so the logo never depends on a web font.
+# Writes public/brand/*.svg and src/data/logo.json (geometry for the hero morph in src/story.js).
+import os, json
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
-from fontTools.pens.boundsPen import BoundsPen
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-F=os.path.join(ROOT,'node_modules/@fontsource/fraunces/files/')
+FONT=os.path.join(ROOT,'node_modules/@fontsource/oswald/files/oswald-latin-600-normal.woff2')
 OUT=os.path.join(ROOT,'public/brand/')
-INK='#14171A'; PAPER='#F3F0E8'; BRICK='#9B3E2B'; MUTE='#5D6166'; BRICK_L='#E3A08A'
+INK='#141414'; PAPER='#F3F0E8'; WHITE='#FFFFFF'
 
-def run(font_file, text, track=0):
-    f=TTFont(font_file); gs=f.getGlyphSet(); cmap=f.getBestCmap(); hm=f['hmtx']
-    out=[]; x=0
-    for ch in text:
-        if ch==' ': x+=hm[cmap[32]][0]+track; continue
-        g=cmap[ord(ch)]; pen=SVGPathPen(gs); gs[g].draw(pen); out.append((x,pen.getCommands())); x+=hm[g][0]+track
-    return out, x-track, f['OS/2'].sCapHeight
+VB=(240,188)                                   # logo units
+SW=8.5                                         # the heavy outline
+OUTLINE=[(5,182),(5,116),(120,8),(235,116),(235,182)]     # stroke centreline, closed
+CLINE=[(120,8),(120,119)]                      # apex to just above the name
+CAP=43.0; BASE=172.5; TEXT_W=204.0
 
-def mark(ink=INK, brick=BRICK, bg=None):
-    s=[f'<rect width="64" height="64" rx="14" fill="{bg}"/>' if bg else '']
-    s.append(f'<g fill="none" stroke="{ink}" stroke-width="3.6" stroke-linecap="square" stroke-linejoin="miter">'
-             '<path d="M4.5 27.5 L30.5 17.5"/>'            # living wing: roof rising to the brick wall, level with the bedroom roof's high side
-             '<path d="M8.5 26.1 V47.5"/>'                 # living glass line
-             '<path d="M38.6 17.5 L59.5 27.5"/>'           # bedroom wing: shed roof, high at the wall
-             '<path d="M55.5 25.6 V47.5"/>'                # bedroom glass line
-             '<path d="M3 49.5 H61"/>'                     # the deck, all the way round
-             '</g>')
-    # the brick feature wall, with the walk-through arch at its foot
-    s.append(f'<path d="M30.5 8.5 H38.6 V51.3 H36.5 V46.2 A1.95 1.95 0 0 0 32.6 46.2 V51.3 H30.5 Z" fill="{brick}"/>')
-    return ''.join(s)
-def svg(w,h,body,vb=None,extra=''): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb or f"0 0 {w} {h}"}" width="{w}" height="{h}"{extra}>{body}</svg>'
+def name_paths():
+    f=TTFont(FONT); gs=f.getGlyphSet(); cmap=f.getBestCmap(); hm=f['hmtx']; cap=f['OS/2'].sCapHeight
+    k=CAP/cap; adv=[hm[cmap[ord(c)]][0] for c in 'HOMABLE']; raw=sum(adv)
+    track=(TEXT_W/k-raw)/6                      # spread to the inner width
+    x=0; out=[]
+    for c,a in zip('HOMABLE',adv):
+        pen=SVGPathPen(gs); gs[cmap[ord(c)]].draw(pen); out.append((x,pen.getCommands())); x+=a+track
+    x0=(VB[0]-TEXT_W)/2
+    return f'<g transform="translate({x0:.2f} {BASE}) scale({k:.5f} {-k:.5f})">'+''.join(f'<path transform="translate({x:.1f} 0)" d="{d}"/>' for x,d in out)+'</g>'
 
-def wordmark(color=INK, sub=MUTE):
-    big,bw,bcap=run(F+'fraunces-latin-600-normal.woff2','GHC',track=-8)
-    sm,sw,scap=run(F+'fraunces-latin-600-normal.woff2','GOOD HOUSE CO',track=0)
-    kb=27.0/bcap                     # GHC cap height = 27 units, baseline at y 40
-    ks=6.6/scap                      # subtitle cap height 6.6 units, baseline on the deck line (y 49.5)
-    Wb=bw*kb; Ws=sw*ks
-    trk=(Wb-Ws)/(len('GOOD HOUSE CO')-1)/ks if Ws<Wb else 0     # letter-space the subtitle to the width of GHC
-    sm,sw,_=run(F+'fraunces-latin-600-normal.woff2','GOOD HOUSE CO',track=trk); Ws=sw*ks
-    g1=f'<g transform="translate(0 40) scale({kb:.5f} {-kb:.5f})" fill="{color}">'+''.join(f'<path transform="translate({x} 0)" d="{d}"/>' for x,d in big)+'</g>'
-    g2=f'<g transform="translate(0.6 49.5) scale({ks:.5f} {-ks:.5f})" fill="{sub}">'+''.join(f'<path transform="translate({x} 0)" d="{d}"/>' for x,d in sm)+'</g>'
-    return g1+g2, max(Wb,Ws)
-
-def lockup(color=INK, sub=MUTE, mark_ink=None, brick=BRICK, height=120):
-    wm,ww=wordmark(color,sub)
-    W=64+15+ww+1; H=64
-    body=f'<g>{mark(mark_ink or color, brick)}</g><g transform="translate(79 0)">{wm}</g>'
-    return svg(round(W*height/H),height,body,vb=f"0 0 {W:.1f} {H}"), W
+def pts(p): return ' '.join(f'{x},{y}' for x,y in p)
+def logo_body(color=INK, text=True):
+    s=(f'<polygon points="{pts(OUTLINE)}" fill="none" stroke="{color}" stroke-width="{SW}" stroke-linejoin="miter" stroke-miterlimit="12"/>'
+       f'<line x1="{CLINE[0][0]}" y1="{CLINE[0][1]}" x2="{CLINE[1][0]}" y2="{CLINE[1][1]}" stroke="{color}" stroke-width="{SW}"/>')
+    if text: s+=f'<g fill="{color}">{name_paths()}</g>'
+    return s
+def logo(color=INK, height=120, extra=''):
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -2 {VB[0]} {VB[1]}" height="{height}" width="{round(height*VB[0]/VB[1])}"{extra}>{logo_body(color)}</svg>'
+def mark(color=INK, bg=None, size=64):       # the house alone, for icons: outline and centre line, no name
+    g=f'<g transform="translate(7 11) scale(.208)">{logo_body(color,text=False).replace(f"stroke-width=\"{SW}\"","stroke-width=\"17\"")}</g>'
+    r=f'<rect width="64" height="64" rx="14" fill="{bg}"/>' if bg else ''
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="{size}" height="{size}">{r}{g}</svg>'
+# kept for tools that import it (build_index, film/preview pages)
+def lockup(color=INK, **kw): return logo(color), VB[0]
 
 if __name__=='__main__':
-    open(OUT+'ghc-mark.svg','w').write(svg(64,64,mark()))
-    open(OUT+'ghc-mark-light.svg','w').write(svg(64,64,mark(ink=PAPER)))
-    open(OUT+'favicon.svg','w').write(svg(64,64,mark(ink=PAPER,bg=INK)))
-    lk,LW=lockup(); open(OUT+'ghc-logo.svg','w').write(lk)
-    lk2,_=lockup(color=PAPER, sub='#C9C5B8', mark_ink=PAPER, brick=BRICK_L); open(OUT+'ghc-logo-light.svg','w').write(lk2)
-    print('lockup width', round(LW,1))
+    open(OUT+'homable-logo.svg','w').write(logo(INK))
+    open(OUT+'homable-logo-white.svg','w').write(logo(WHITE))
+    open(OUT+'homable-mark.svg','w').write(mark(INK))
+    open(OUT+'favicon.svg','w').write(mark(WHITE,bg=INK))
+    json.dump(dict(vb=VB,sw=SW,outline=OUTLINE,cline=CLINE,text=name_paths()),open(os.path.join(ROOT,'src/data/logo.json'),'w'))
+    print('ok')

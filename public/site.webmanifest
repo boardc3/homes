@@ -1,6 +1,6 @@
 {
- "name": "Good House Co",
- "short_name": "GHC",
+ "name": "HOMABLE",
+ "short_name": "HOMABLE",
  "icons": [
   {
    "src": "/brand/icon-192.png",
@@ -11,10 +11,19 @@
    "src": "/brand/icon-512.png",
    "sizes": "512x512",
    "type": "image/png"
+  },
+  {
+   "src": "/brand/favicon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
   }
  ],
  "theme_color": "#14171A",
  "background_color": "#F3F0E8",
  "display": "standalone",
- "start_url": "/"
+ "start_url": "/",
+ "description": "A beautiful two-bedroom glass and brick home for $100,000.",
+ "id": "/",
+ "scope": "/",
+ "lang": "en-US"
 }
