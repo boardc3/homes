@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>HOMABLE overview film (recording page)</title><meta name="robots" content="noindex">
+<style>
+html,body{margin:0;background:#f3f0e8;overflow:hidden;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:#14171a}
+#wrap{position:fixed;inset:0;transform-origin:50% 50%;will-change:transform}
+#paper,#plan{background:radial-gradient(1100px 700px at 50% 45%,#faf8f2,#f3f0e8)}
+#paper{position:absolute;inset:0}
+#stage-box{position:absolute;left:0;top:0;overflow:hidden}
+#story-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#morph{position:absolute;left:0;top:0;overflow:visible}
+.real{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+#brick{position:absolute;inset:0}
+#brick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#sign{position:absolute;overflow:visible}
+#shots{position:fixed;inset:0;width:100vw;height:100vh;display:block;opacity:0}
+#plan{position:fixed;inset:0;opacity:0}
+#plan-svg{position:absolute;right:3.2vw;top:5.5vh;height:78vh;aspect-ratio:806/566;transform-origin:60% 50%}
+#plan-svg svg{width:100%;height:100%;display:block}
+#shade{position:fixed;left:0;right:0;bottom:0;height:58vh;background:linear-gradient(rgba(8,10,12,0),rgba(8,10,12,.7));opacity:0}
+#hud{position:fixed;right:3.4vw;top:5.4vh;display:flex;gap:2.8vw;text-align:right;opacity:0}
+#hud b{display:block;font:600 5.2vh/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+#hud span{display:block;margin-top:.9vh;font:600 1.3vh/1.25 ui-monospace,Menlo,monospace;letter-spacing:.09em;text-transform:uppercase;color:#5d6166}
+#tag{position:fixed;right:3.6vw;top:5.4vh;margin:0;font:600 1.25vh ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(8,10,12,.5);padding:.8vh 1.3vh;border-radius:99px;opacity:0}
+#pop{position:fixed;left:3.4vw;bottom:7.6vh;width:38vw;box-sizing:border-box;background:rgba(250,248,242,.95);border:1px solid rgba(20,23,26,.08);border-radius:2.4vh;padding:2.9vh 3.3vh 2.8vh;
+  box-shadow:0 3vh 6vh -3vh rgba(0,0,0,.6);opacity:0;transform-origin:left bottom;will-change:transform,opacity}
+#pop p{margin:0}
+#pop .k{font:600 1.75vh ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#9b3e2b}
+#pop .t{margin:1.2vh 0 1vh;font:600 5.3vh/1.08 Fraunces,Georgia,serif;letter-spacing:-.012em;white-space:nowrap}
+#pop .n{font-size:2.5vh;line-height:1.35;color:#2b2f33;white-space:nowrap}
+#pop .c{display:flex;gap:.9vh;margin-top:1.7vh;height:3.9vh;align-items:center}
+#pop .c span{font:600 1.7vh ui-monospace,Menlo,monospace;letter-spacing:.04em;padding:.75vh 1.4vh;border-radius:99px;border:1.5px solid #14171a;white-space:nowrap}
+#pop.nochip .c{display:none}
+#end{position:fixed;left:4.4vw;bottom:7.4vh;color:#F3F0E8;opacity:0;text-shadow:0 .2vh 2.4vh rgba(0,0,0,.45)}
+#end p{margin:0}
+#end .price{font:600 14vh/.9 Fraunces,Georgia,serif;letter-spacing:-.025em}
+#end .sub{font-size:2.9vh;line-height:1.4;margin-top:2.2vh}
+#wm{position:fixed;right:3.6vw;bottom:5.4vh;height:15vh;width:auto;opacity:0;color:#fff;filter:drop-shadow(0 .25vh .7vh rgba(0,0,0,.28));transform-origin:right bottom}
+</style></head><body>
+<div id="wrap">
+  <div id="paper"></div>
+  <div id="stage-box">
+    <canvas id="story-canvas"></canvas>
+    <img id="laguna-day" class="real" src="/media/homable-laguna-day.webp" alt="">
+    <img id="laguna-dusk" class="real" src="/media/homable-laguna-dusk.webp" alt="">
+  </div>
+  <div id="brick"><img src="/media/homable-brick.jpg" alt=""><svg id="sign" aria-hidden="true"></svg></div>
+</div>
+<canvas id="shots" width="1920" height="1080"></canvas>
+<div id="plan"><div id="plan-svg"></div></div>
+<div id="shade"></div>
+<div id="hud">
+  <div><b id="k4">0.0</b><span>ft of 4 in.<br>tube</span></div>
+  <div><b id="k3">0.0</b><span>ft of 3 × 2 in.<br>tube</span></div>
+  <div><b id="ka">0.0</b><span>sq ft<br>indoors</span></div>
+</div>
+<p id="tag">Conceptual rendering</p>
+<aside id="pop"><p class="k" id="pop-k"></p><p class="t" id="pop-t"></p><p class="n" id="pop-n"></p><div class="c" id="pop-c"></div></aside>
+<div id="end"><p class="price">$100,000</p><p class="sub">Two bedrooms. Glass on every wall. Set down on the lot you already have.</p></div>
+<svg id="wm" aria-hidden="true"></svg>
+<script type="module" src="/src/reel.js"></script>
+</body></html>

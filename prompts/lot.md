@@ -41,3 +41,19 @@ python3 tools/lotclip_qc.py Bb $U/hf_20261201_214836_c3245824-af5f-4a77-8a51-bab
 python3 tools/lotclip_qc.py C4k $U/hf_20261201_214838_7e44410b-131b-4e4f-9703-938e5dd5c445.mp4 refs/lot/film/wide16.jpg refs/lot/film/close16.jpg
 python3 tools/lotclip_qc.py D4k $U/hf_20261201_214838_39a18ca3-6460-4c27-9d63-24abc2c941a5.mp4 refs/lot/film/close16.jpg refs/lot/film/close16.jpg 0.12,0.27,0.88,0.72
 ```
+
+## Overview film (reel.html): Laguna, day into sunset
+
+`kling3_0`, pro, 5 s, start = `refs/reel/laguna-day_16.jpg`, end = `refs/reel/laguna-dusk_16.jpg` (branch `reel-refs`):
+a locked-off time-lapse. Both takes start and land on their stills (edge 1.000 and 0.999); the house holds its shape.
+The two stills sit about 9 px apart at 1080p, so the clip drifts by that much over its length.
+
+| Clip | Job | Notes |
+| --- | --- | --- |
+| TLa | `a25ef913-e6da-4b59-84bf-20e3b5543f44` | used |
+| TLb | `158cb552-b633-4e27-a5c7-404c466a2f77` | spare |
+
+```
+U=https://d8j0ntlcm91z4.cloudfront.net/user_30NKBQ4uWUNRJf5wiWDTDHQwpL6
+python3 tools/lotclip_qc.py TLa $U/hf_20261201_224757_a25ef913-e6da-4b59-84bf-20e3b5543f44.mp4 refs/reel/laguna-day_16.jpg refs/reel/laguna-dusk_16.jpg
+```

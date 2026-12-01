@@ -82,7 +82,7 @@ export function initLot(opt = {}) {
     if (q < Q.BUILD[0]) return ['Golden hour', 'Cleared by evening.', 'Brush cut back, grass mown. No slab to pour: each house stands on its own steel legs.'];
     if (q < Q.BUILD[1]) {
       if (b < B_STAKE) return ['Stake out', 'Two footprints.', 'Marked out in string, each turned to face the clearing and the evening sun.'];
-      if (b < B_FRAME1) { const s = stageAt(b); return [`Frame · ${two(s)} of ${N - 1}`, stages[s].title, 'Both frames go up together, step for step: the same ten steps as above.']; }
+      if (b < B_FRAME1) { const s = stageAt(b); return [`Frame · ${two(s)} of ${N - 1}`, stages[s].title, film ? 'Both frames go up together, step for step.' : 'Both frames go up together, step for step: the same ten steps as above.']; }   // the film stands alone: it never points at the page
       const e = encAt(b); return [`Enclosure · ${two(e + 1)} of 04`, ENC_CAP[e][0], ENC_CAP[e][1]];
     }
     return ['Home', 'Two homes, one clearing.', 'Same house, two finishes: red brick on the left, travertine on the right.'];

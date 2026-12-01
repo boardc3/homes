@@ -23,6 +23,7 @@ const ENC = [                         // enclosure layers, in build order
   { key: 'spine', kinds: ['spine'], t: 'The brick wall', n: 'The columns that carry it all, wrapped in a 40 in. wall of brick, with an arch at each end so the deck runs all the way round.' },
 ];
 const ENC_SPAN = (P_ENC1 - P_FRAME1) / ENC.length;
+export const TL = { P_LOGO, P_FRAME0, P_FRAME1, P_ENC1, P_CAM, P_REAL0, P_REAL1, P_DUSK0, P_DUSK1 };   // for films that drive the story from a clock (src/reel.js)
 
 /* ---------------------------------------------------------------- camera keyframes */
 // spherical around a target (three coords): th = azimuth from south (+z) toward east (+x)
@@ -46,6 +47,7 @@ function camAt(p) {
 
 // opt.preview: no scrolling, the caller draws frames with the returned draw(p) (the share video, preview.html).
 // opt.center: the logo starts centred in the frame (height opt.logoH × frame height) instead of right of the headline.
+// opt.shift(p): a fraction of the frame width to slide the 3D build to the right at progress p (must be 0 once the photograph is in).
 export function initStory(opt = {}) {
   const DUM = document.createElement('div');                 // stands in for page furniture the preview page doesn't have
   const $ = (id) => document.getElementById(id) || DUM;
@@ -226,6 +228,7 @@ export function initStory(opt = {}) {
     cam.position.set(c.tx + Math.sin(th) * Math.cos(el) * c.r, c.ty + Math.sin(el) * c.r, Math.cos(th) * Math.cos(el) * c.r);
     cam.lookAt(c.tx, c.ty, 0);
     if (cam.fov !== c.fov) { cam.fov = c.fov; cam.updateProjectionMatrix(); }
+    if (opt.shift) { cam.setViewOffset(fw, fh, ox - opt.shift(p) * bw, oy, bw, bh); cam.updateProjectionMatrix(); }   // films: slide the build aside to make room for the pop-ups
     renderer.render(scene, cam);
     morph(p);
     // photoreal
