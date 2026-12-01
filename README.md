@@ -44,15 +44,15 @@ dev server on :4175), then nano_banana_pro locked to each reference. Prompts are
   paths, so the logo never depends on a web font (Fraunces: SIL Open Font License).
 - **Colours**: Ink #14171A · Paper #F3F0E8 · Brick #9B3E2B · Mute #5D6166.
 - **Files**: `public/brand/` — ghc-logo(.svg / -light), ghc-mark(-light), favicon.svg / -32.png, apple-touch-icon,
-  icon-192/512, og-image-v4.jpg. Regenerate: `python3 tools/brand.py && python3 tools/brand_raster.py`, then
+  icon-192/512, og-image-v5.jpg. Regenerate: `python3 tools/brand.py && python3 tools/brand_raster.py`, then
   `python3 tools/build_index.py` (writes `index.html` from `tools/index.template.html` with the logo inlined).
 
 ## Link previews (iMessage, Slack, social)
 
-- `og:video` → `public/media/ghc-preview-v4.mp4` (12.5 s seamless loop, 960x540, ~1 MB): Laguna at sunset, the house
+- `og:video` → `public/media/ghc-preview-v5.mp4` (12.5 s seamless loop, 960x540, ~1 MB): Laguna at sunset, the house
   lifts away to the empty hillside (`ghc-laguna-empty-dusk.jpg`), the steel frame draws itself on the site from the
   photograph's own camera, the finished house resolves in place, then the suburban street, the living room and the lake.
-- `og:image` → `public/brand/og-image-v4.jpg` (1200x630). All preview URLs are absolute to `https://www.mydwell.io`.
+- `og:image` → `public/brand/og-image-v5.jpg` (1200x630). All preview URLs are absolute to `https://www.mydwell.io`.
 - Re-record: dev server on :4175, `python3 tools/recpreview.py`, then
   `ffmpeg -framerate 30 -i /tmp/pv/f%04d.jpg -vf scale=960:540 -c:v libx264 -crf 24 -pix_fmt yuv420p -movflags +faststart`.
 - Media under `/media/` is served with a one-year immutable cache: bump the filename (`-v5`…) on every change.

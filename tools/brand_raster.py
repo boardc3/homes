@@ -24,5 +24,5 @@ async def main():
             await pg.set_content(f'<html><body style="margin:0;background:transparent">{fav.replace("width=\"64\" height=\"64\"",f"width=\"{sz}\" height=\"{sz}\"")}</body></html>')
             await pg.screenshot(path=B+n+'.png',omit_background=True); await pg.close()
         pg=await b.new_page(viewport={'width':1200,'height':630}); await pg.set_content(OG); await pg.wait_for_timeout(600)
-        await pg.screenshot(path=B+'og-image-v4.jpg',type='jpeg',quality=88); await b.close()
+        await pg.screenshot(path=B+'og-image-v5.jpg',type='jpeg',quality=88); await b.close()
 asyncio.run(main())

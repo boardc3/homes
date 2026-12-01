@@ -1,4 +1,4 @@
-# GHC — Good House Co brand assets: the mark (the house end-on: gable living wing, brick feature wall with its
+# GHC — Good House Co brand assets: the mark (the house end-on: living-wing roof rising to the brick feature wall with its
 # walk-through arch, shed-roof bedroom wing, deck line), the "GHC" wordmark with "GOOD HOUSE CO" beneath,
 # outlined from Fraunces so it never depends on a web font. Writes public/brand/*.svg.
 import os
@@ -21,8 +21,8 @@ def run(font_file, text, track=0):
 def mark(ink=INK, brick=BRICK, bg=None):
     s=[f'<rect width="64" height="64" rx="14" fill="{bg}"/>' if bg else '']
     s.append(f'<g fill="none" stroke="{ink}" stroke-width="3.6" stroke-linecap="square" stroke-linejoin="miter">'
-             '<path d="M4 31 L17.5 17.5 L29.4 29.4"/>'     # living wing: the gable, peak level with the bedroom roof's high side
-             '<path d="M8.2 27 V47.5"/>'                   # living glass line
+             '<path d="M4.5 27.5 L30.5 17.5"/>'            # living wing: roof rising to the brick wall, level with the bedroom roof's high side
+             '<path d="M8.5 26.1 V47.5"/>'                 # living glass line
              '<path d="M38.6 17.5 L59.5 27.5"/>'           # bedroom wing: shed roof, high at the wall
              '<path d="M55.5 25.6 V47.5"/>'                # bedroom glass line
              '<path d="M3 49.5 H61"/>'                     # the deck, all the way round
