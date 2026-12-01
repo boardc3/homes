@@ -1,59 +1,59 @@
-# MyDwell brand assets: mark (house north elevation reads as an "M"), wordmark outlined from Fraunces, lockups, favicons, OG image.
-import io, os
+# GHC — Good House Co brand assets: the mark (the house end-on: gable living wing, brick feature wall with its
+# walk-through arch, shed-roof bedroom wing, deck line), the "GHC" wordmark with "GOOD HOUSE CO" beneath,
+# outlined from Fraunces so it never depends on a web font. Writes public/brand/*.svg.
+import os
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.boundsPen import BoundsPen
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 F=os.path.join(ROOT,'node_modules/@fontsource/fraunces/files/')
 OUT=os.path.join(ROOT,'public/brand/')
-INK='#14171A'; PAPER='#F3F0E8'; CORTEN='#9C4A26'; PACIFIC='#1F5F73'; SAGE='#7F8C6E'; SAND='#D9CBB0'
+INK='#14171A'; PAPER='#F3F0E8'; BRICK='#9B3E2B'; MUTE='#5D6166'; BRICK_L='#E3A08A'
 
-def glyph_run(font_file, text, x0, kern=0):
-    f=TTFont(font_file); gs=f.getGlyphSet(); cmap=f.getBestCmap(); hm=f['hmtx']; upm=f['head'].unitsPerEm
-    paths=[]; x=x0
+def run(font_file, text, track=0):
+    f=TTFont(font_file); gs=f.getGlyphSet(); cmap=f.getBestCmap(); hm=f['hmtx']
+    out=[]; x=0
     for ch in text:
-        g=cmap[ord(ch)]; pen=SVGPathPen(gs); gs[g].draw(pen)
-        paths.append((x,pen.getCommands())); x+=hm[g][0]+kern
-    return paths, x, upm
-def wordmark_paths(color=INK, accent=INK):
-    # "My" in Fraunces italic 400, "Dwell" in Fraunces 600 (upright). Units: font units, y up.
-    p1,x1,upm=glyph_run(F+'fraunces-latin-400-italic.woff2','My',0,kern=-10)
-    p2,x2,_=glyph_run(F+'fraunces-latin-600-normal.woff2','Dwell',x1+30,kern=-6)
-    out=[]
-    for x,d in p1: out.append(f'<path transform="translate({x} 0)" d="{d}" fill="{accent}"/>')
-    for x,d in p2: out.append(f'<path transform="translate({x} 0)" d="{d}" fill="{color}"/>')
-    return out, x2, upm
+        if ch==' ': x+=hm[cmap[32]][0]+track; continue
+        g=cmap[ord(ch)]; pen=SVGPathPen(gs); gs[g].draw(pen); out.append((x,pen.getCommands())); x+=hm[g][0]+track
+    return out, x-track, f['OS/2'].sCapHeight
 
-# --- the mark: 64x64, north elevation of the house (left flat roof, Corten spine, shed roof), deck line
-def mark(ink=INK, corten=CORTEN, bg=None, pad=0):
+def mark(ink=INK, brick=BRICK, bg=None):
     s=[f'<rect width="64" height="64" rx="14" fill="{bg}"/>' if bg else '']
     s.append(f'<g fill="none" stroke="{ink}" stroke-width="3.6" stroke-linecap="square" stroke-linejoin="miter">'
-             '<path d="M4.5 26.5 H33"/>'           # living roof + west overhang
-             '<path d="M9 26.5 V47.5"/>'        # west glass line
-             '<path d="M38.5 17.5 L59.5 27.5"/>'       # bedroom shed roof, 14 ft -> 10 ft
-             '<path d="M55.5 25.6 V47.5"/>'        # east glass line
-             '<path d="M3 49.5 H61"/>'         # the deck
+             '<path d="M4 31 L17.5 17.5 L29.4 29.4"/>'     # living wing: the gable, peak level with the bedroom roof's high side
+             '<path d="M8.2 27 V47.5"/>'                   # living glass line
+             '<path d="M38.6 17.5 L59.5 27.5"/>'           # bedroom wing: shed roof, high at the wall
+             '<path d="M55.5 25.6 V47.5"/>'                # bedroom glass line
+             '<path d="M3 49.5 H61"/>'                     # the deck, all the way round
              '</g>')
-    s.append(f'<rect x="33" y="8.5" width="5.5" height="41" fill="{corten}"/>')   # the Corten spine
+    # the brick feature wall, with the walk-through arch at its foot
+    s.append(f'<path d="M30.5 8.5 H38.6 V51.3 H36.5 V46.2 A1.95 1.95 0 0 0 32.6 46.2 V51.3 H30.5 Z" fill="{brick}"/>')
     return ''.join(s)
-def svg(w,h,body,vb=None): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb or f"0 0 {w} {h}"}" width="{w}" height="{h}">{body}</svg>'
+def svg(w,h,body,vb=None,extra=''): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb or f"0 0 {w} {h}"}" width="{w}" height="{h}"{extra}>{body}</svg>'
 
-open(OUT+'mydwell-mark.svg','w').write(svg(64,64,mark()))
-open(OUT+'mydwell-mark-light.svg','w').write(svg(64,64,mark(ink=PAPER)))
-open(OUT+'favicon.svg','w').write(svg(64,64,mark(ink=PAPER,bg=INK)))
+def wordmark(color=INK, sub=MUTE):
+    big,bw,bcap=run(F+'fraunces-latin-600-normal.woff2','GHC',track=-8)
+    sm,sw,scap=run(F+'fraunces-latin-600-normal.woff2','GOOD HOUSE CO',track=0)
+    kb=27.0/bcap                     # GHC cap height = 27 units, baseline at y 40
+    ks=6.6/scap                      # subtitle cap height 6.6 units, baseline on the deck line (y 49.5)
+    Wb=bw*kb; Ws=sw*ks
+    trk=(Wb-Ws)/(len('GOOD HOUSE CO')-1)/ks if Ws<Wb else 0     # letter-space the subtitle to the width of GHC
+    sm,sw,_=run(F+'fraunces-latin-600-normal.woff2','GOOD HOUSE CO',track=trk); Ws=sw*ks
+    g1=f'<g transform="translate(0 40) scale({kb:.5f} {-kb:.5f})" fill="{color}">'+''.join(f'<path transform="translate({x} 0)" d="{d}"/>' for x,d in big)+'</g>'
+    g2=f'<g transform="translate(0.6 49.5) scale({ks:.5f} {-ks:.5f})" fill="{sub}">'+''.join(f'<path transform="translate({x} 0)" d="{d}"/>' for x,d in sm)+'</g>'
+    return g1+g2, max(Wb,Ws)
 
-def lockup(color=INK, accent=CORTEN, mark_ink=None, height=120):
-    paths,wpx,upm=wordmark_paths(color, accent)
-    # place: mark 64 units tall scaled to cap height; wordmark baseline aligned with the deck line
-    cap=TTFont(F+'fraunces-latin-600-normal.woff2')['OS/2'].sCapHeight
-    s=31.0/cap  # cap height of the wordmark = the wall height of the mark (31 units)
-    mk=mark(ink=mark_ink or color)
-    W=64+16+wpx*s; H=64
-    body=f'<g>{mk}</g><g transform="translate(80 49.5) scale({s} {-s})">'+''.join(paths)+'</g>'
+def lockup(color=INK, sub=MUTE, mark_ink=None, brick=BRICK, height=120):
+    wm,ww=wordmark(color,sub)
+    W=64+15+ww+1; H=64
+    body=f'<g>{mark(mark_ink or color, brick)}</g><g transform="translate(79 0)">{wm}</g>'
     return svg(round(W*height/H),height,body,vb=f"0 0 {W:.1f} {H}"), W
-lk,LW=lockup(); open(OUT+'mydwell-logo.svg','w').write(lk)
-lk2,_=lockup(color=PAPER, accent='#E2A27C', mark_ink=PAPER); open(OUT+'mydwell-logo-light.svg','w').write(lk2)
-paths,wpx,upm=wordmark_paths(INK, CORTEN)
-cap=TTFont(F+'fraunces-latin-600-normal.woff2')['OS/2'].sCapHeight; k=60/cap
-open(OUT+'mydwell-wordmark.svg','w').write(svg(round(wpx*k)+4,86,f'<g transform="translate(2 66) scale({k} {-k})">'+''.join(paths)+'</g>'))
-print('lockup width units', round(LW,1))
+
+if __name__=='__main__':
+    open(OUT+'ghc-mark.svg','w').write(svg(64,64,mark()))
+    open(OUT+'ghc-mark-light.svg','w').write(svg(64,64,mark(ink=PAPER)))
+    open(OUT+'favicon.svg','w').write(svg(64,64,mark(ink=PAPER,bg=INK)))
+    lk,LW=lockup(); open(OUT+'ghc-logo.svg','w').write(lk)
+    lk2,_=lockup(color=PAPER, sub='#C9C5B8', mark_ink=PAPER, brick=BRICK_L); open(OUT+'ghc-logo-light.svg','w').write(lk2)
+    print('lockup width', round(LW,1))

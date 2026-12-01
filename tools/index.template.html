@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GHC · Good House Co — a beautiful home for $100,000</title>
+<meta name="description" content="Good House Co builds one beautiful two-bedroom home for $100,000: glass on every wall, a brick wall at its heart, and a deck all the way round. It stands on its own steel legs, so it sets down on the lot you already have.">
+<meta name="theme-color" content="#14171A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Good House Co">
+<meta property="og:title" content="Good House Co — the home you were told you couldn’t afford">
+<meta property="og:description" content="Two bedrooms, glass on every wall, a brick wall at its heart and a deck all the way round. $100,000, set down on your lot.">
+<meta property="og:url" content="https://www.mydwell.io/">
+<meta property="og:image" content="https://www.mydwell.io/brand/og-image-v4.jpg">
+<meta property="og:image:secure_url" content="https://www.mydwell.io/brand/og-image-v4.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Good House Co: a $100,000 glass and brick home on a Laguna Beach hillside at sunset">
+<meta property="og:video" content="https://www.mydwell.io/media/ghc-preview-v4.mp4">
+<meta property="og:video:secure_url" content="https://www.mydwell.io/media/ghc-preview-v4.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="960">
+<meta property="og:video:height" content="540">
+<meta name="twitter:player:stream" content="https://www.mydwell.io/media/ghc-preview-v4.mp4">
+<meta name="twitter:player:stream:content_type" content="video/mp4">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Good House Co — the home you were told you couldn’t afford">
+<meta name="twitter:description" content="A beautiful two-bedroom glass and brick home for $100,000. Set it down on your lot.">
+<meta name="twitter:image" content="https://www.mydwell.io/brand/og-image-v4.jpg">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="https://www.mydwell.io/brand/apple-touch-icon.png">
+<link rel="canonical" href="https://www.mydwell.io/">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" as="image" href="/media/ghc-laguna-day.webp" type="image/webp">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebSite","name":"Good House Co","alternateName":"GHC","url":"https://www.mydwell.io/","description":"A beautiful two-bedroom home for $100,000.","image":"https://www.mydwell.io/brand/og-image-v4.jpg"},{"@context":"https://schema.org","@type":"Product","name":"The Good House","description":"A two-bedroom glass home with a 40 in. brick wall at its heart, walk-through arches and a deck all the way round, standing on its own steel legs.","image":"https://www.mydwell.io/brand/og-image-v4.jpg","brand":{"@type":"Brand","name":"Good House Co"},"offers":{"@type":"Offer","price":"100000","priceCurrency":"USD"}}]</script>
+<script type="module" src="/src/main.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#story" aria-label="Good House Co, back to the top">{{LOGO_HDR}}</a>
+  <nav><a href="#story">Build</a><a href="#more">Spaces</a><a href="#finishes">Finishes</a><a href="#price">Price</a><a href="#model">3D model</a><a href="#film">Film</a><a href="#plan">Drawings</a><a href="#numbers">Numbers</a></nav>
+</header>
+
+<section id="story" aria-label="Build story: from bare ground to a real place">
+  <div class="sticky">
+    <div id="stage-box">
+      <canvas id="story-canvas" aria-hidden="true"></canvas>
+      <img id="laguna-day" class="real" src="/media/ghc-laguna-day.webp" alt="Conceptual rendering: the finished house on a hillside above Laguna Beach, the Pacific and Catalina Island beyond" decoding="async">
+      <img id="laguna-dusk" class="real" src="/media/ghc-laguna-dusk.webp" alt="Conceptual rendering: the same view at sunset over the Pacific, every room lit" decoding="async">
+      <img id="lake-day" class="real" src="/media/ghc-lake-day.webp" alt="Conceptual rendering: the finished house on the shore of a mountain lake in late-afternoon sun" decoding="async" loading="lazy">
+      <img id="lake-dusk" class="real" src="/media/ghc-lake-dusk.webp" alt="Conceptual rendering: the same view at blue hour, the house reflected in the lake" decoding="async" loading="lazy">
+    </div>
+    <div id="intro">
+      {{LOGO_HERO}}
+      <h1>The home you were told you couldn’t afford.</h1>
+      <p class="lede">Two bedrooms. Glass on every wall. A brick wall at its heart, and a deck that runs all the way round, right through it. <strong class="price">$100,000</strong>, set down on the lot you already have.</p>
+      <p class="lede2">Scroll to watch it go up.</p>
+    </div>
+    <div id="cue" aria-hidden="true"><span>Scroll</span><i></i></div>
+    <aside id="cap" class="in" aria-live="polite">
+      <p class="k" id="cap-k"></p><h2 id="cap-t"></h2><p class="n" id="cap-n"></p><div class="c" id="cap-c"></div>
+    </aside>
+    <nav id="rail" aria-label="Chapters">
+      <button aria-label="Chapter 1, Ground"><b>1</b><span>Ground</span></button>
+      <button aria-label="Chapter 2, Frame"><b>2</b><span>Frame</span></button>
+      <button aria-label="Chapter 3, Enclosure"><b>3</b><span>Enclosure</span></button>
+      <button aria-label="Chapter 4, Place"><b>4</b><span>Place</span></button>
+    </nav>
+    <div class="seg place" id="place" role="group" aria-label="Setting">
+      <button data-place="laguna" aria-pressed="true">Laguna Beach</button><button data-place="lake" aria-pressed="false">Mountain lake</button>
+    </div>
+    <div id="counters">
+      <div><b id="k4">0.0</b><span>ft of 4 in. tube</span></div>
+      <div><b id="k3">0.0</b><span>ft of 3 × 2 in. tube</span></div>
+      <div><b id="ka">0.0</b><span>sq ft indoors</span></div>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+  </div>
+</section>
+
+<section id="more" aria-label="The finished house: inside, out, and in other places">
+  <div class="msticky">
+    <div class="mtrack" id="mtrack"></div>
+    <div class="mhud">
+      <p class="mhint" id="mhint">Keep scrolling <span>→</span></p>
+      <p class="mnote">Conceptual renderings</p>
+      <div class="mctl"><button id="mprev" aria-label="Previous">←</button><span id="mcount"></span><button id="mnext" aria-label="Next">→</button></div>
+      <div class="mprog"><i id="mbar"></i></div>
+    </div>
+  </div>
+</section>
+
+<section id="finishes" class="block">
+  <div class="block-head">
+    <p class="eyebrow">Finishes</p>
+    <h2>Brick, stone and tile. Nothing to sand, stain or seal.</h2>
+    <p>No wood to rot, warp or refinish. The floors are stone and tile, the walls are brick, and the big wall at the heart of the house is built in brick or stone. Sixteen finish studies: four places, four corners each. Tap one to see it large.</p>
+  </div>
+  <div class="fin-tabs" id="fin-tabs" role="group" aria-label="Filter by place"></div>
+  <div class="fin-grid" id="fin-grid"></div>
+  <dialog id="fin-box" aria-label="Finish study">
+    <img id="fin-img" alt="">
+    <div class="bar"><button id="fin-prev" aria-label="Previous">←</button><p><b id="fin-t"></b><i id="fin-s"></i></p><button id="fin-next" aria-label="Next">→</button><button id="fin-x" aria-label="Close">✕</button></div>
+  </dialog>
+</section>
+
+<section id="price" class="block price-sec">
+  <div class="price-grid">
+    <div>
+      <p class="eyebrow">The price</p>
+      <h2><span class="big-price">$100,000</span><br>The whole house.</h2>
+      <p class="price-lede">For a generation, a beautiful home has been something you scroll past. Good House Co turns that around: one design, drawn to the inch, built on the same steel frame every time, at a price that puts the keys back within reach.</p>
+      <p class="price-lede">It stands on its own steel legs, so the lot doesn’t have to change for it. A coastal hillside, a city infill lot, a clearing by the water: set it down and live in it.</p>
+      <p class="price-lede">And it’s built to stay beautiful without the upkeep: brick, stone, tile, steel and glass. Nothing to sand, stain or reseal, ever.</p>
+    </div>
+    <ul class="price-list" id="price-list"></ul>
+  </div>
+</section>
+
+<section id="model" class="block viewer-sec">
+  <div class="block-head">
+    <p class="eyebrow">3D model</p>
+    <h2>See it every way.</h2>
+    <p>The steel frame as drawn, or the finished home. Drag to turn it, or pick a view.</p>
+  </div>
+  <div id="viewer">
+    <canvas id="viewer-canvas" aria-label="3D model of the house; drag to rotate"></canvas>
+    <div class="v-top">
+      <div class="seg" id="look" role="group" aria-label="Look">
+        <button data-look="beams" aria-pressed="true">Frame</button><button data-look="real" aria-pressed="false">Finished</button>
+      </div>
+      <div class="views" id="views" role="group" aria-label="View">
+        <button data-v="iso" aria-pressed="true">Iso</button><button data-v="lake" aria-pressed="false">Lake</button><button data-v="arch" aria-pressed="false">Arch</button><button data-v="north" aria-pressed="false">N</button><button data-v="east" aria-pressed="false">E</button><button data-v="south" aria-pressed="false">S</button><button data-v="west" aria-pressed="false">W</button><button data-v="top" aria-pressed="false">Top</button>
+      </div>
+    </div>
+    <p class="v-note" id="viewer-note"></p>
+    <p class="v-hint">Drag to turn</p>
+  </div>
+</section>
+
+<section id="film" class="film-sec">
+  <p class="eyebrow">Film</p>
+  <h2 id="film-title">Bare ground to finished frame, in 21 seconds.</h2>
+  <p class="s">Rendered frame by frame from the model, with running tube totals.</p>
+  <div class="film-box"><video id="film-video" src="/media/ghc-build-v4.mp4" poster="/media/ghc-build-v4.jpg" muted loop playsinline controls preload="metadata"></video></div>
+</section>
+
+<section id="plan" class="block alt">
+  <div class="block-head">
+    <p class="eyebrow">Drawings</p>
+    <h2>Plan</h2>
+    <p>52 ft 2 in. by 33 ft, deck included. The front door opens off the covered patio into the living room. A doorway through the brick wall leads to a hall, with a bedroom on each side, each with its own door, and the bathroom at the end. Where the brick wall crosses the deck, a walk-through arch keeps the deck going all the way round. Furniture is drawn to scale.</p>
+  </div>
+  <div class="plan-wrap">
+    <div class="plan" id="plan-svg"></div>
+    <ul class="rooms">
+      <li><b>Living, dining, kitchen</b><span>24 by 16 ft, one room under the gable, glass on three sides</span></li>
+      <li><b>Bedroom 1 and Bedroom 2</b><span>16 ft by just over 10 ft each, each with its own door off the hall</span></li>
+      <li><b>Hall</b><span>42 in. wide, through a doorway in the brick wall</span></li>
+      <li><b>Bathroom</b><span>6 ft 7 in. by 7 ft: shower, vanity, toilet; frosted glass to the outside</span></li>
+      <li><b>Covered patio</b><span>The front door, under its own canopy</span></li>
+      <li><b>The brick wall</b><span>40 in. thick, rising 15 ft, with two walk-through arches 44 in. wide</span></li>
+      <li><b>The deck</b><span>4 ft all the way round, porcelain pavers on the steel platform</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="elevations" class="block">
+  <div class="block-head">
+    <p class="eyebrow">Drawings</p>
+    <h2>Elevations</h2>
+    <p>The steel frame from all four sides. The living wing’s gable ridge runs east to west, 14 ft above the deck; the bedroom wing’s shed roof falls from 14 ft at the brick wall to 10 ft at its east edge.</p>
+  </div>
+  <div class="elev-grid" id="elev-grid"></div>
+</section>
+
+<section id="rake" class="block alt">
+  <div class="block-head">
+    <p class="eyebrow">Drawings</p>
+    <h2>The roofs</h2>
+  </div>
+  <div class="rake-grid">
+    <article>
+      <h3>Living wing: a gable, 24° each way</h3>
+      <p>A traditional pitched roof over the living, dining and kitchen. Its ridge runs east to west down the middle of the wing, 14 ft above the deck, level with the high side of the bedroom roof, and falls at 24° to walls 10 ft tall inside, floor to ceiling. From there a lighter canopy covers the patio and falls 12 in. to its north edge, carrying water away from the house.</p>
+      <div class="svgbox" id="rake-w"></div>
+    </article>
+    <article>
+      <h3>Bedroom wing: a shed roof, 4 ft fall</h3>
+      <p>A single slope from 14 ft above the deck at the brick wall to 10 ft at the east edge. It drains east, away from the hall and the patio.</p>
+      <div class="svgbox" id="rake-s"></div>
+    </article>
+  </div>
+</section>
+
+<section id="numbers" class="block">
+  <div class="block-head">
+    <p class="eyebrow">Numbers</p>
+    <h2>Every number, nothing hidden</h2>
+  </div>
+  <div class="big-figs" id="big-figs"></div>
+  <div class="table-wrap"><table id="stage-table"></table></div>
+  <p class="foot">Lengths are total tube run computed from the model. Indoor area counts the twelve 93 in. floor cells; the platform figure is the full 626 by 396 in. footprint, border ring included. Finishes shown in the renderings are a design concept.</p>
+</section>
+
+<footer>{{LOGO_FOOT}}<p>A beautiful home for $100,000 · Good House Co · renderings are conceptual</p></footer>
+</body>
+</html>

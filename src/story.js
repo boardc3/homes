@@ -15,10 +15,10 @@ const P_FRAME0 = .06, P_FRAME1 = .60, P_ENC1 = .80, P_CAM = .88, P_REAL0 = .86, 
 const SPAN = (P_FRAME1 - P_FRAME0) / (N - 1);
 const stageStart = (s) => P_FRAME0 + (s - 1) * SPAN;
 const ENC = [                         // enclosure layers, in build order
-  { key: 'deck',  kinds: ['deck', 'floor'], t: 'Deck', n: 'A deck all the way round: 1,666.5 sq ft of platform, 720.8 of it indoors.' },
-  { key: 'walls', kinds: ['cedar', 'glass', 'wall'], t: 'Glass', n: 'Every outside wall is glass, because daylight is the one finish that costs nothing. One wall splits the bedroom wing into two 16 by 12 ft rooms.' },
-  { key: 'roofs', kinds: ['roof'], t: 'Roofs', n: 'One gable roof over everything, 26° each way to a ridge down the middle, with deep overhangs to keep the sun off the glass.' },
-  { key: 'spine', kinds: ['spine'], t: 'Corten spine', n: 'The columns that carry it all, wrapped in weathering steel that only looks better with age.' },
+  { key: 'deck',  kinds: ['deck', 'floor'], t: 'Deck', n: `A deck all the way round: ${fmt(dims.total)} sq ft of platform, ${fmt(dims.gray)} of it indoors. Porcelain pavers outside, stone and tile within.` },
+  { key: 'walls', kinds: ['glass', 'wall', 'door', 'idoor'], t: 'Glass', n: 'Every outside wall is glass, because daylight is the one finish that costs nothing. Inside, a hall with its own door to each bedroom, and a bathroom at the end.' },
+  { key: 'roofs', kinds: ['roof'], t: 'Roofs', n: 'A pitched gable over the living wing, a tall shed roof over the bedrooms, deep overhangs to keep the sun off the glass.' },
+  { key: 'spine', kinds: ['spine'], t: 'The brick wall', n: 'The columns that carry it all, wrapped in a 40 in. wall of brick, with an arch at each end so the deck runs all the way round.' },
 ];
 const ENC_SPAN = (P_ENC1 - P_FRAME1) / ENC.length;
 
@@ -74,7 +74,7 @@ export function initStory() {
   fp.computeLineDistances(); scene.add(fp);
 
   // enclosure layers (same geometry as the photoreal references)
-  const ENC_COL = { wall: '#e9e4da', deck: '#b98a5e', floor: '#c9c6bf', spine: '#9c4a26', roof: '#4f5357', cedar: '#5b4230', glass: '#9fc4d6' };
+  const ENC_COL = { wall: '#ece8e0', deck: '#d6d0c4', floor: '#ece7dc', spine: '#9b3e2b', roof: '#4f5357', glass: '#9fc4d6', door: '#26272a', idoor: '#f1efe9' };
   const layers = ENC.map(() => []);
   for (const it of bo) {
     const li = ENC.findIndex((L) => L.kinds.includes(it.c)); if (li < 0) continue;

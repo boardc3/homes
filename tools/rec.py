@@ -6,7 +6,7 @@ async def main():
     async with async_playwright() as p:
         br=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
         pg=await br.new_page(viewport={'width':W,'height':H})
-        await pg.goto('http://localhost:4174/film.html'); await pg.wait_for_function('window.__ready===true')
+        await pg.goto('http://127.0.0.1:4175/film.html'); await pg.wait_for_function('window.__ready===true')
         await pg.evaluate(f'window.__size({W},{H})')
         total=await pg.evaluate('window.__total'); n=int(total*FPS)
         print('total',total,'frames',n,flush=True)

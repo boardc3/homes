@@ -1,50 +1,62 @@
-# MyDwell — build presentation site (repo: homes)
+# GHC · Good House Co — build presentation site (repo: homes)
 
 Live: https://www.mydwell.io (Vercel project `homes`, deploys on every push to `main`).
 
 One guided scroll story, then the technical set:
 
-1. **Story** (`src/story.js`): a sticky stage driven only by scroll position (no zoom, no orbit). Chapter 1 bare ground with the
-   staked footprint, chapter 2 the 10 frame steps with running tube totals, chapter 3 the enclosure (deck, walls, roofs, Corten
-   spine), chapter 4 a crossfade into the photoreal rendering taken from the exact same camera (`CAM_A` = `refs/A_lake_ne.png`), then dusk.
-2. **Spaces (right-scroll)** (`src/more.js`): after the story, vertical scroll pans RIGHT through 12 finished views (Laguna at sunset, night and morning fog; living room, kitchen and bedroom interiors; patio; a denser suburban street by day and evening, backyard, aerial; the mountain lake). Phones get a swipe carousel.
-2b. **Renderings**: two settings (Laguna Beach default, mountain lake) with a switch; the story's closing shot has the same switch. Conceptual renderings (nano_banana_pro, each locked to a massing reference rendered from the model).
-3. **Film**: 21.4 s, 1080p30, MyDwell-branded, rendered frame by frame from the model (`film.html` + `src/film.js`, recorded with `tools/rec.py`).
-4. **3D model** (`src/viewer.js`): Beams / Realistic switch (crossfade), drag to turn, preset views, no zoom.
-5. **Elevations, plan, drainage, numbers**: SVG projections and tables generated from `src/data/model.json`.
+1. **Story** (`src/story.js`): a sticky stage driven only by scroll position. Chapter 1 bare ground with the staked
+   footprint, chapter 2 the 10 frame steps with running tube totals, chapter 3 the enclosure (deck, glass and interior
+   walls with doors, roofs, the brick wall with its two walk-through arches), chapter 4 a crossfade into the photoreal
+   rendering made from the exact same camera (`CAM_A` = `refs/v5_A_lake_ne.png`): Laguna Beach by day, then sunset, or
+   the mountain lake by day, then blue hour.
+2. **Spaces (right-scroll)** (`src/more.js`): eight finished views, each with a key plan of its camera: Laguna at sunset,
+   the walk-through arch, living room, kitchen, bedroom, a suburban street, a backyard, the lake at blue hour.
+3. **Finishes** (`src/finishes.js`): sixteen finish studies (four places × four corners), each a different brick, stone
+   and tile palette, in a filterable grid with a lightbox.
+4. **Price**, **3D model** (`src/viewer.js`: Frame / Finished, drag to turn, preset views including the arch),
+   **Film** (21.4 s, rendered frame by frame from the model: `film.html` + `src/film.js`, recorded with `tools/rec.py`).
+5. **Plan** (`tools/floorplan.py` → `src/data/floorplan.svg`: walls, glass, doors and swings, the brick wall with its
+   doorway and arches, furniture to scale), **elevations**, **roofs**, **numbers**: all generated from the model.
 
-Data: `tools/export_model.py` writes `src/data/model.json`, `buildout.json`, `elev_*.svg`, `plan.svg` from the model script.
-References for the renderings: `refs/` (rendered by `refs.html` + `src/refs.js`).
+## The design
 
-Layout: living area in the wider 3 x 2 left block (frame as designed, behind the patio); two 16 ft x 12 ft bedrooms in the deeper 2 x 3 right block, split at y = 147.5 in. with the interior and east posts moved onto that line. Glass on every exterior wall.
+- Living wing (left, behind the covered patio): one 24 × 16 ft room under a gable, ridge east–west 14 ft above the deck,
+  24° pitch, walls 10 ft inside. Front door: 42 in. blackened-steel pivot door off the patio.
+- The brick wall: 40 in. thick, 15 ft above the deck, wrapping the spine columns; 37 in. doorway to the hall; where it
+  crosses the 4 ft perimeter deck at each end, a round-topped walk-through arch, 44 in. wide, 8 ft 6 in. to the crown.
+- Bedroom wing (right): shed roof, 14 ft at the brick wall to 10 ft at the east edge; a 42 in. hall, two bedrooms
+  (16 ft × just over 10 ft) each with its own door, bathroom at the end with frosted glass.
+- Finishes: no wood. Porcelain-paver deck; stone and tile floors; brick walls; brick or stone feature wall.
+- Key numbers: 720.8 sq ft indoors · 1,721.5 sq ft platform · 1,386.0 ft of 4 in. tube · 220.4 ft of 3 × 2 in. tube.
 
-Key numbers: gray living area 720.8 sq ft · entire platform 1,666.5 sq ft · 4 in. x 4 in. tube 1,429.5 ft · 3 in. x 2 in. tube 210.8 ft · gable roof 26° each way, eaves 10 ft, ridge 20 ft 2 in. above the deck (the earlier flat + shed roof is kept in `tools/export_model_shed.py`).
+Data: `python3 tools/export_model.py` writes `src/data/model.json`, `buildout.json`, `elev_*.svg`, `plan.svg`;
+then `python3 tools/floorplan.py`. Earlier roofs: `tools/export_model_shed.py`, `tools/export_model_gableNS.py`.
+
+Renderings: massing references from the model (`refs.html` + `src/refs.js`, shot with `python3 tools/refshots.py OUTDIR`,
+dev server on :4175), then nano_banana_pro locked to each reference. Prompts are in `prompts/`.
+
+## Brand — GHC · Good House Co
+
+- **Mark**: the house end-on as one line: the gable of the living wing on the left, the brick wall (brick-red bar, with
+  the walk-through arch at its foot) rising above both roofs, the shed roof of the bedroom wing on the right, all on one
+  deck line.
+- **Wordmark**: "GHC" in Fraunces 600, with "GOOD HOUSE CO" beneath, letter-spaced to the same width; outlined to
+  paths, so the logo never depends on a web font (Fraunces: SIL Open Font License).
+- **Colours**: Ink #14171A · Paper #F3F0E8 · Brick #9B3E2B · Mute #5D6166.
+- **Files**: `public/brand/` — ghc-logo(.svg / -light), ghc-mark(-light), favicon.svg / -32.png, apple-touch-icon,
+  icon-192/512, og-image-v4.jpg. Regenerate: `python3 tools/brand.py && python3 tools/brand_raster.py`, then
+  `python3 tools/build_index.py` (writes `index.html` from `tools/index.template.html` with the logo inlined).
 
 ## Link previews (iMessage, Slack, social)
 
-- `og:video` → `public/media/mydwell-preview.mp4` (10.8 s, 1280x720 H.264, 2.5 MB, silent): the MyDwell lockup over the platform and frame going up, then Laguna at sunset, the suburban street, the lake and the living room. Messages plays a direct MP4 inline and loops it; icon + image + video must stay under 10 MB total.
-- `og:image` → `public/brand/og-image.jpg` (1200x630), the fallback still. Icon → `apple-touch-icon.png`.
-- All preview URLs are absolute to `https://www.mydwell.io`. Change BASE in index.html if a custom domain is added.
-- Rebuild the clip: `npm run dev -- --port 4174`, then `python3 tools/recpreview.py`, then ffmpeg (see that script).
-- **Previews need the site to be public.** With Vercel Authentication on, Messages' preview fetcher gets the Vercel login page instead of these tags.
-
-## Brand — MyDwell
-
-- **Mark**: the house's north elevation drawn as one line: the wider, flatter living-block roof on the left, the Corten spine (rust bar), the narrower sloped bedroom roof on the right, standing on one deck line. Its silhouette reads as an "M".
-- **Wordmark**: "My" in Fraunces Italic 400 (Corten), "Dwell" in Fraunces 600 (ink), outlined to paths in `public/brand/*.svg` (Fraunces is SIL Open Font License).
-- **Colours**: Ink #14171A · Paper #F3F0E8 · Corten #9C4A26 · Pacific #1F5F73 · Sage #7F8C6E · Sand #D9CBB0.
-- **Type**: Fraunces for display, system sans for body, system mono for labels.
-- **Files**: `public/brand/` — mydwell-logo(.svg / -light), mydwell-mark, mydwell-wordmark, favicon.svg / -32.png, apple-touch-icon, icon-192/512, og-image.jpg (1200x630, used for Open Graph + Twitter). Regenerate with `python3 tools/brand.py && python3 tools/brand_raster.py`.
-
-## Link preview clip
-
-`preview.html` + `src/preview.js` render the 12.5 s seamless loop used for iMessage and social previews
-(`public/media/mydwell-preview.mp4`): Laguna at sunset, the house lifts away to the empty hillside
-(`laguna-empty-dusk.jpg`, the same photograph with the house removed), the steel frame draws itself on the
-site from the photograph's own camera, the finished house resolves in place, then the suburb, the living
-room and the mountain lake, and back to the first frame. `public/brand/og-image.jpg` is frame 0, so the
-still and the clip open identically. Re-record with `python3 tools/recpreview.py` (dev server on :4174),
-then encode two-pass at 960x540 / 1000k (~1.6 MB) so Messages finishes downloading it before Send. Bump the filename (`-v3`, `-v4`…) on every change so phones don't reuse a cached preview.
+- `og:video` → `public/media/ghc-preview-v4.mp4` (12.5 s seamless loop, 960x540, ~1 MB): Laguna at sunset, the house
+  lifts away to the empty hillside (`ghc-laguna-empty-dusk.jpg`), the steel frame draws itself on the site from the
+  photograph's own camera, the finished house resolves in place, then the suburban street, the living room and the lake.
+- `og:image` → `public/brand/og-image-v4.jpg` (1200x630). All preview URLs are absolute to `https://www.mydwell.io`.
+- Re-record: dev server on :4175, `python3 tools/recpreview.py`, then
+  `ffmpeg -framerate 30 -i /tmp/pv/f%04d.jpg -vf scale=960:540 -c:v libx264 -crf 24 -pix_fmt yuv420p -movflags +faststart`.
+- Media under `/media/` is served with a one-year immutable cache: bump the filename (`-v5`…) on every change.
+- Previews need the site to be public (no Vercel Authentication).
 
 ## Ship it
 
@@ -61,3 +73,5 @@ Every time after (a push is a deploy once `vercel git connect` has run):
 ```
 git add -A && git commit -m "update" && git push
 ```
+
+Before pushing, check that every file is tracked: `git ls-files | wc -l` should match the real file count.

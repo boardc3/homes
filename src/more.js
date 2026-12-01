@@ -1,36 +1,32 @@
 // "Keep going →": after the story's final shot, vertical scroll pans RIGHT through the finished house
-// in other spaces, light and places. Desktop: pinned track driven by scroll (+ trackpad sideways swipes,
+// inside and out, and in other places. Desktop: pinned track driven by scroll (+ trackpad sideways swipes,
 // arrow keys, buttons, settle-to-nearest). Phones: a native swipe carousel with snap.
 // [image, title, subtitle, camera]  — cameras are the exact model cameras each rendering was made from
 const CAM = {
-  A: [[1012.5, 1027.5], [242.5, 147.5], 66], B: [[-507.5, -672.5], [262.5, 177.5], 66], C: [[372.5, -902.5], [252.5, 207.5], 66],
-  D: [[-367.5, 847.5], [232.5, 207.5], 66], I1: [[252, 165], [2, 88], 87], I2: [[38, 165], [291, 62], 87], I3: [[495, 158], [311, 245], 87],
+  A: [[1022.5, 1027.5], [252.5, 147.5], 66], W: [[95, 318], [331, 268], 96], N: [[-380, 760], [290, 150], 66], S: [[-430, -560], [270, 150], 66],
+  I1: [[262, 152], [2, 99], 92], I2: [[40, 150], [291, 90], 92], I3: [[508, 262], [331, 226], 94],
 };
 const SLIDES = [
-  ['laguna-hero-dusk', 'Laguna Beach', 'Sunset', 'A', 'The view is the luxury. The house is $100,000.'],
-  ['laguna-night', 'Laguna Beach', 'Night', 'A', 'Lit from within, it reads like a lantern on the hill.'],
-  ['laguna-morning', 'Laguna Beach', 'Morning fog', 'A', 'With glass on every wall, the weather is part of the decor.'],
-  ['int-living', 'Living room', 'Laguna Beach · Sunset', 'I1', 'One open room with glass on three sides.'],
-  ['int-kitchen', 'Kitchen and dining', 'Laguna Beach · Morning', 'I2', 'A full kitchen along the steel spine, a long table between the columns.'],
-  ['int-bedroom', 'Bedroom', 'Laguna Beach · First light', 'I3', 'Both bedrooms get glass on two sides. Mornings arrive early.'],
-  ['laguna-patio-dusk', 'Covered patio', 'Laguna Beach · Blue hour', 'D', 'A second living room, outdoors, under its own steel canopy.'],
-  ['suburb-street', 'Suburban street', 'Golden hour', 'B', 'It fits an ordinary lot on an ordinary street.'],
-  ['suburb-street-dusk', 'Suburban street', 'Evening', 'B', 'Lights on, curtains open. A house that looks like it costs far more.'],
-  ['suburb-backyard', 'Backyard', 'Suburban lot · Golden hour', 'D', 'Set it behind the house you have: room for a parent, a grown kid, a tenant.'],
-  ['suburb-aerial', 'The neighborhood', 'Suburban lot · From above', 'C', 'One more household, on land that was already there.'],
-  ['wild-lake-dusk', 'Mountain lake', 'Blue hour', 'A', 'Or go far from everything. It stands on its own legs.'],
+  ['ghc-laguna-dusk', 'Laguna Beach', 'Sunset', 'A', 'The view is the luxury. The house is $100,000.'],
+  ['ghc-walk', 'Through the wall', 'Laguna Beach · Morning', 'W', 'The deck runs all the way round, straight through an arch in the brick wall.'],
+  ['ghc-living', 'Living room', 'Laguna Beach · Golden hour', 'I1', 'One open room under the gable, glass on three sides, stone underfoot.'],
+  ['ghc-kitchen', 'Kitchen and dining', 'Laguna Beach · Morning', 'I2', 'A full kitchen along the brick wall, the hall to the bedrooms beyond.'],
+  ['ghc-bedroom', 'Bedroom', 'Laguna Beach · First light', 'I3', 'Two bedrooms, each with its own door off the hall. Mornings arrive early.'],
+  ['ghc-street', 'Suburban street', 'Golden hour', 'N', 'It fits an ordinary lot on an ordinary street.'],
+  ['ghc-backyard', 'Backyard', 'Suburban lot · Golden hour', 'S', 'Set it behind the house you have: room for a parent, a grown kid, a tenant.'],
+  ['ghc-lake-dusk', 'Mountain lake', 'Blue hour', 'A', 'Or go far from everything. It stands on its own legs.'],
 ];
 // key plan: the house in plan (north up) with the camera position and its field of view
 function keyPlan(k) {
-  const [[ex, ey], [tx, ty], fov] = CAM[k], cx = 252.5, cy = 147.5, inside = k[0] === 'I';
+  const [[ex, ey], [tx, ty], fov] = CAM[k], cx = 262.5, cy = 147.5, inside = k[0] === 'I';
   let px = ex, py = ey;
   if (!inside) { const dx = ex - cx, dy = ey - cy, d = Math.hypot(dx, dy); px = cx + dx / d * 430; py = cy + dy / d * 430; }
   const a = Math.atan2(ty - py, tx - px), h = fov / 2 * Math.PI / 180, L = inside ? 150 : 190;
   const p1 = [px + Math.cos(a - h) * L, py + Math.sin(a - h) * L], p2 = [px + Math.cos(a + h) * L, py + Math.sin(a + h) * L];
   const R = (x0, y0, x1, y1, c) => `<rect x="${x0}" y="${-y1}" width="${x1 - x0}" height="${y1 - y0}" class="${c}"/>`;
   return `<svg viewBox="-280 -660 1065 1020" aria-hidden="true">
-    ${R(-50.5, -50.5, 555.5, 345.5, 'kp-deck')}${R(2, 2, 291, 196, 'kp-room')}${R(311, 2, 503, 293, 'kp-room')}${R(311, 146, 503, 149, 'kp-wall')}
-    ${R(2, 198, 291, 291, 'kp-patio')}${R(291, -50.5, 311, 345.5, 'kp-spine')}
+    ${R(-50.5, -50.5, 575.5, 345.5, 'kp-deck')}${R(2, 2, 291, 196, 'kp-room')}${R(331, 2, 523, 293, 'kp-room')}${R(331, 124, 439, 127, 'kp-wall')}${R(331, 169, 439, 172, 'kp-wall')}${R(439, 106, 442, 190, 'kp-wall')}
+    ${R(2, 198, 291, 343.5, 'kp-patio')}${R(291, -50.5, 331, 345.5, 'kp-spine')}${R(291, 297, 331, 341, 'kp-arch')}${R(291, -46, 331, -2, 'kp-arch')}
     <path d="M${px} ${-py} L${p1[0]} ${-p1[1]} A${L} ${L} 0 0 1 ${p2[0]} ${-p2[1]} Z" class="kp-cone"/>
     <circle cx="${px}" cy="${-py}" r="${inside ? 16 : 22}" class="kp-cam"/>
     <text x="-250" y="-600" class="kp-n">N ↑</text></svg>`;

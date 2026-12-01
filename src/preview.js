@@ -18,7 +18,7 @@ const CAM_A = { pos: [760, 120, -880], tgt: [-10, 95, 0], fov: 40 };     // the 
 const cam = new THREE.PerspectiveCamera(CAM_A.fov, 16 / 9, 2, 9000);
 cam.position.set(...CAM_A.pos); cam.lookAt(...CAM_A.tgt);
 const m = buildModel(); scene.add(m.root);
-// luminous drawing: warm white steel, Corten-light spine, faint floors
+// luminous drawing: warm white steel, brick-light spine, faint floors
 const LINE = new THREE.Color('#fff1e2'), SPINE = new THREE.Color('#f0a878');
 m.per.forEach((p) => p.items.forEach((it) => {
   const spine = it.kind === 'col' || it.kind === 'cap', floor = it.flat;

@@ -1,4 +1,4 @@
-// "Explore the model": one 3D model, two looks — Beams (the steel frame as drawn) and Realistic (built out, in its setting).
+// "Explore the model": one 3D model, two looks — Frame (the steel frame as drawn) and Finished (built out, in its setting).
 // Drag to turn it; no zoom, so the page keeps scrolling normally.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -30,31 +30,25 @@ function tex(draw, size = 512) {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
-function boards(x, s, base, dark, n, vertical) {
-  x.fillStyle = base; x.fillRect(0, 0, s, s);
-  const w = s / n;
-  for (let i = 0; i < n; i++) {
-    const l = (rnd() - .5) * 26; x.fillStyle = `rgba(${l > 0 ? '255,240,220' : '0,0,0'},${Math.abs(l) / 140})`;
-    if (vertical) x.fillRect(i * w, 0, w, s); else x.fillRect(0, i * w, s, w);
-    for (let k = 0; k < 40; k++) {                     // grain
-      x.strokeStyle = `rgba(0,0,0,${.03 + rnd() * .05})`; x.lineWidth = 1; x.beginPath();
-      if (vertical) { const gx = i * w + rnd() * w; x.moveTo(gx, 0); x.lineTo(gx + (rnd() - .5) * 6, s); }
-      else { const gy = i * w + rnd() * w; x.moveTo(0, gy); x.lineTo(s, gy + (rnd() - .5) * 6); }
-      x.stroke();
-    }
-    x.fillStyle = dark; if (vertical) x.fillRect(i * w, 0, 2.5, s); else x.fillRect(0, i * w, s, 2.5);
-  }
-}
 const TEX = {
-  deck: () => tex((x, s) => boards(x, s, '#9b6a43', 'rgba(40,22,10,.75)', 9, false)),
-  cedar: () => tex((x, s) => boards(x, s, '#2b2420', 'rgba(0,0,0,.85)', 8, true)),
-  roof: () => tex((x, s) => { x.fillStyle = '#3c4044'; x.fillRect(0, 0, s, s); for (let i = 0; i < 3; i++) { x.fillStyle = '#26292c'; x.fillRect(i * s / 3, 0, 5, s); x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(i * s / 3 + 5, 0, 3, s); } }),
-  spine: () => tex((x, s) => {
-    x.fillStyle = '#8a3f1e'; x.fillRect(0, 0, s, s);
-    for (let i = 0; i < 2600; i++) { const r = rnd(); x.fillStyle = `rgba(${r > .5 ? '170,85,40' : '70,28,12'},${.08 + rnd() * .18})`; const z = 2 + rnd() * 14; x.fillRect(rnd() * s, rnd() * s, z, z * (.4 + rnd())); }
-    x.fillStyle = 'rgba(30,12,5,.35)'; for (let i = 0; i < 4; i++) x.fillRect(0, i * s / 4, s, 2);
+  deck: () => tex((x, s) => {                       // 24 in. porcelain pavers, warm pale gray, tight joints
+    const n = 4, w = s / n; x.fillStyle = '#b9b2a6'; x.fillRect(0, 0, s, s);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const l = 205 + Math.round((rnd() - .5) * 14); x.fillStyle = `rgb(${l},${l - 5},${l - 13})`; x.fillRect(i * w + 1.5, j * w + 1.5, w - 3, w - 3);
+      for (let k = 0; k < 60; k++) { x.fillStyle = `rgba(0,0,0,${rnd() * .035})`; x.fillRect(i * w + rnd() * w, j * w + rnd() * w, 2, 2); }
+    }
   }),
-  floor: () => tex((x, s) => { x.fillStyle = '#c8c2b6'; x.fillRect(0, 0, s, s); for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(0,0,0,${rnd() * .04})`; x.fillRect(rnd() * s, rnd() * s, 3, 3); } }),
+  roof: () => tex((x, s) => { x.fillStyle = '#3c4044'; x.fillRect(0, 0, s, s); for (let i = 0; i < 3; i++) { x.fillStyle = '#26292c'; x.fillRect(i * s / 3, 0, 5, s); x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(i * s / 3 + 5, 0, 3, s); } }),
+  spine: () => tex((x, s) => {                      // running-bond brick: 12 bricks x 36 courses per 96 in.
+    x.fillStyle = '#c4bbae'; x.fillRect(0, 0, s, s);
+    const bw = s / 12, ch = s / 36, j = 2.6;
+    for (let r = 0; r < 36; r++) for (let c = -1; c < 13; c++) {
+      const ox = (r % 2) * bw / 2, t = rnd(), R = 142 + Math.round((t - .5) * 34), G = 58 + Math.round((rnd() - .5) * 16), B = 40 + Math.round((rnd() - .5) * 12);
+      x.fillStyle = `rgb(${R},${G},${B})`; x.fillRect(c * bw + ox + j / 2, r * ch + j / 2, bw - j, ch - j);
+      x.fillStyle = `rgba(0,0,0,${.05 + rnd() * .08})`; x.fillRect(c * bw + ox + j / 2, r * ch + ch * .62, bw - j, ch * .38 - j / 2);
+    }
+  }, 1024),
+  floor: () => tex((x, s) => { x.fillStyle = '#cfc7b8'; x.fillRect(0, 0, s, s); const w = s / 2; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const l = 228 + Math.round((rnd() - .5) * 8); x.fillStyle = `rgb(${l},${l - 4},${l - 12})`; x.fillRect(i * w + 1, j * w + 1, w - 2, w - 2); } for (let i = 0; i < 1400; i++) { x.fillStyle = `rgba(90,70,40,${rnd() * .05})`; x.fillRect(rnd() * s, rnd() * s, 2, 2); } }),
   meadow: () => tex((x, s) => {
     x.fillStyle = '#5f6d38'; x.fillRect(0, 0, s, s);
     for (let i = 0; i < 9000; i++) { const g = rnd(); x.fillStyle = g > .6 ? `rgba(160,150,80,${.25 * rnd()})` : `rgba(40,60,25,${.3 * rnd()})`; x.fillRect(rnd() * s, rnd() * s, 1.5, 3 + rnd() * 5); }
@@ -86,31 +80,34 @@ export function initViewer() {
   const real = new THREE.Group(); scene.add(real);
   const T = Object.fromEntries(Object.entries(TEX).map(([k, f]) => [k, f()]));
   const M = {
-    deck: new THREE.MeshStandardMaterial({ map: T.deck, roughness: .62, metalness: 0 }),
+    deck: new THREE.MeshStandardMaterial({ map: T.deck, roughness: .78, metalness: 0 }),
     floor: new THREE.MeshStandardMaterial({ map: T.floor, roughness: .5 }),
     steel: new THREE.MeshStandardMaterial({ color: 0x17191b, roughness: .5, metalness: .5, envMap: env, envMapIntensity: .45 }),
     leg: new THREE.MeshStandardMaterial({ color: 0x1c1e20, roughness: .6, metalness: .4, envMap: env }),
-    spine: new THREE.MeshStandardMaterial({ map: T.spine, roughness: .85, metalness: .15 }),
+    spine: new THREE.MeshStandardMaterial({ map: T.spine, roughness: .9, metalness: 0 }),
     roof: new THREE.MeshStandardMaterial({ map: T.roof, roughness: .62, metalness: .25, envMap: env, envMapIntensity: .35 }),
-    cedar: new THREE.MeshStandardMaterial({ map: T.cedar, roughness: .8 }),
-    wall: new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: .9 }),
+    wall: new THREE.MeshStandardMaterial({ color: 0xece8e0, roughness: .9 }),
+    door: new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: .45, metalness: .5, envMap: env, envMapIntensity: .4 }),
+    idoor: new THREE.MeshStandardMaterial({ color: 0xf1efe9, roughness: .6 }),
     rug: new THREE.MeshStandardMaterial({ color: 0xd9d2c3, roughness: 1 }), sofa: new THREE.MeshStandardMaterial({ color: 0xb9b3a6, roughness: .95 }),
-    table: new THREE.MeshStandardMaterial({ color: 0x6b4a33, roughness: .6 }), cab: new THREE.MeshStandardMaterial({ color: 0xc9a36d, roughness: .6 }),
-    bed: new THREE.MeshStandardMaterial({ color: 0xf4f2ee, roughness: .9 }), night: new THREE.MeshStandardMaterial({ color: 0xa0794f, roughness: .7 }),
+    table: new THREE.MeshStandardMaterial({ color: 0x4a3a2e, roughness: .6 }), cab: new THREE.MeshStandardMaterial({ color: 0x33363a, roughness: .55 }),
+    bed: new THREE.MeshStandardMaterial({ color: 0xf4f2ee, roughness: .9 }), night: new THREE.MeshStandardMaterial({ color: 0xcfc6b6, roughness: .8 }),
     glass: new THREE.MeshStandardMaterial({ color: 0x24323a, roughness: .04, metalness: .7, envMap: env, envMapIntensity: .55, transparent: true, opacity: .62, depthWrite: false }),
   };
   const realMats = new Set();
   for (const it of bo) {
     const m = M[it.c].clone(); m.transparent = true; m.userData.full = M[it.c].opacity ?? 1; realMats.add(m);
-    const mesh = new THREE.Mesh(geoUV(it.v, it.c === 'deck' ? 60 : it.c === 'cedar' ? 48 : it.c === 'roof' ? 48 : 96), m);
+    const mesh = new THREE.Mesh(geoUV(it.v, it.c === 'roof' ? 48 : 96), m);
     mesh.castShadow = it.c !== 'glass'; mesh.receiveShadow = true; real.add(mesh);
   }
   // warm interior glow seen through the glass
   const glow = new THREE.MeshBasicMaterial({ color: 0xf1d9b0, transparent: true, opacity: 0 }); realMats.add(glow); glow.userData.full = .55;
-  // the glow fills each room up to the gable: top 6 in. under the roof line, split at the ridge
-  const TP = Math.tan(dims.roofPitch * Math.PI / 180), G = (x) => dims.ridge - Math.abs(x - dims.ridgeX) * TP - 6;
-  const glowBox = (x0, x1, y0, y1) => [[x0, y0, 15.5], [x1, y0, 15.5], [x1, y1, 15.5], [x0, y1, 15.5], [x0, y0, G(x0)], [x1, y0, G(x1)], [x1, y1, G(x1)], [x0, y1, G(x0)]];
-  for (const v of [glowBox(6, dims.ridgeX, 6, 192), glowBox(dims.ridgeX, 289, 6, 192), glowBox(313, 499, 6, 289)]) real.add(new THREE.Mesh(geoUV(v, 96), glow));
+  // the glow fills each room up to its roof, 6 in. under the steel: gable over the living wing, shed over the bedrooms
+  const LTP = Math.tan(dims.lPitch * Math.PI / 180);
+  const gl = (x, y) => dims.lRidge - Math.abs(y - dims.lRidgeY) * LTP - 6;
+  const sh = (x, y) => dims.roofTower - (x - 331) * (dims.roofTower - dims.roofEast) / 194 - 6;
+  const glowBox = (x0, x1, y0, y1, f) => [[x0, y0, 15.5], [x1, y0, 15.5], [x1, y1, 15.5], [x0, y1, 15.5], [x0, y0, f(x0, y0)], [x1, y0, f(x1, y0)], [x1, y1, f(x1, y1)], [x0, y1, f(x0, y1)]];
+  for (const v of [glowBox(6, 289, 6, dims.lRidgeY, gl), glowBox(6, 289, dims.lRidgeY, 192, gl), glowBox(333, 519, 6, 289, sh)]) real.add(new THREE.Mesh(geoUV(v, 96), glow));
   // setting: meadow and a lake to the north (the patio side)
   const meadow = new THREE.Mesh(new THREE.CircleGeometry(5200, 96), new THREE.MeshStandardMaterial({ map: T.meadow, roughness: 1, transparent: true }));
   T.meadow.repeat.set(26, 26); meadow.rotation.x = -Math.PI / 2; meadow.position.y = -1.2; meadow.receiveShadow = true; real.add(meadow); realMats.add(meadow.material); meadow.material.userData.full = 1;
@@ -159,7 +156,7 @@ export function initViewer() {
     document.getElementById('viewer').classList.toggle('is-real', e > .5);
   }
   const NOTE = {
-    real: 'Finished: glass on every wall, ipe deck, Corten spine, and one standing-seam gable roof pitched 26° each way. Living wing behind the patio, two bedrooms on the east side.',
+    real: `Finished: glass on every wall, a 40 in. brick wall with a walk-through arch at each end, porcelain-paver deck, standing-seam roofs. Living wing under a ${fmt(dims.lPitch, 0)}° gable behind the patio; a hall, two bedrooms and a bath under the shed roof.`,
     beams: `The frame as drawn: <b>${fmt(dims.l4)} ft</b> of 4 in. tube and <b>${fmt(dims.l3)} ft</b> of 3 × 2 in. tube on 54 legs.`,
   };
   const setNote = () => { document.getElementById('viewer-note').innerHTML = NOTE[mode]; };
@@ -179,7 +176,7 @@ export function initViewer() {
   controls.target.set(0, 70, 0); canvas.style.touchAction = 'pan-y';
   controls.autoRotate = true; controls.autoRotateSpeed = .45;
   const VIEWS = {
-    iso: [1150, 900, 1250, 0, 70, 0], lake: [760, 120, -880, -10, 95, 0],
+    iso: [1150, 900, 1250, 0, 70, 0], lake: [760, 120, -880, -10, 95, 0], arch: [-330, 98, -186, 48, 72, -172],
     north: [0, 120, -1900, 0, 95, 0], south: [0, 120, 1900, 0, 95, 0], east: [1900, 120, 0, 0, 95, 0], west: [-1900, 120, 0, 0, 95, 0],
     top: [0, 2300, 1, 0, 0, 0],
   };
