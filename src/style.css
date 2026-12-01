@@ -256,3 +256,60 @@ html.tall .mslide figcaption .ml{font-size:14px;margin-bottom:8px}
 /* HOMABLE: the hero logo that lies down into the footprint */
 #morph{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;will-change:opacity}
 .foot-logo{height:64px;width:auto}
+
+/* ---- on a real lot: site photos → the clearing → two homes built → one home (src/lotstory.js) */
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#lot{position:relative;height:600vh;background:#0d0f10}
+.lot-sticky{position:sticky;top:0;height:100svh;overflow:hidden;background:#0d0f10}
+#lot-stage{position:absolute;left:0;top:0;overflow:hidden;background:#0d0f10}
+#lot-frame{position:absolute}
+.lf{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;pointer-events:none;will-change:opacity}
+img.lf,video.lf{object-fit:cover}
+video.lf{transition:opacity .9s ease}
+#lot-shade{position:absolute;inset:auto 0 0 0;height:62%;background:linear-gradient(rgba(8,10,12,0),rgba(8,10,12,.72));opacity:0;pointer-events:none}
+#lot-tag{position:absolute;right:clamp(14px,2.6vw,36px);top:76px;margin:0;font:600 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#fff;
+  background:rgba(8,10,12,.5);padding:6px 11px;border-radius:99px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#lot-cap{position:absolute;left:clamp(16px,3.4vw,44px);bottom:clamp(60px,9vh,104px);width:min(440px,calc(100vw - 32px));
+  background:rgba(250,248,242,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(20,23,26,.08);
+  border-radius:16px;padding:20px 22px 18px;box-shadow:0 24px 50px -26px rgba(0,0,0,.7);will-change:opacity}
+#lot-cap.in{animation:capin .45s cubic-bezier(.2,.8,.2,1)}
+#lot-cap .k{margin:0;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+#lot-cap .t{font-family:var(--serif);font-weight:600;line-height:1.08;font-size:clamp(24px,2.2vw,32px);margin:8px 0 8px;letter-spacing:-.01em}
+#lot-cap .n{margin:0;color:#2b2f33;font-size:15px}
+#lot-end{position:absolute;left:clamp(18px,4vw,56px);bottom:clamp(56px,9vh,100px);max-width:min(700px,calc(100vw - 36px));color:#F3F0E8;opacity:0;pointer-events:none;
+  text-shadow:0 2px 24px rgba(0,0,0,.45);will-change:opacity}
+#lot-end.on{pointer-events:auto}
+#lot-end p{margin:0}
+#lot-end .lot-price{font:600 clamp(46px,6vw,96px)/.9 var(--serif);letter-spacing:-.025em}
+#lot-end .sub{font-size:clamp(16px,1.4vw,20px);line-height:1.4;margin-top:14px;max-width:60ch}
+#lot-end .act{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;text-shadow:none}
+.lot-btn{all:unset;cursor:pointer;box-sizing:border-box;font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:13px 18px;border-radius:99px;background:#F3F0E8;color:#14171a;border:1.5px solid #F3F0E8}
+.lot-btn.ghost{background:rgba(8,10,12,.3);color:#F3F0E8;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.lot-btn:hover{background:#fff;color:#14171a}.lot-btn:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+#lot .progress{background:rgba(243,240,232,.16)}#lot .progress i{background:#F3F0E8}
+#lot-film{border:0;padding:0;margin:auto;width:min(1500px,94vw);max-width:94vw;background:#0d0f10;border-radius:14px;overflow:hidden}
+#lot-film::backdrop{background:rgba(8,10,12,.88)}
+#lot-film video{display:block;width:100%;height:auto;max-height:86vh;background:#000}
+#lot-film button{all:unset;cursor:pointer;position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(8,10,12,.55);border:1.5px solid rgba(255,255,255,.7);font-size:15px}
+#lot-film button:hover{background:#fff;color:#14171a}
+/* tall screens: the picture is a full-width band, the words sit below it (or over its foot when there is no room) */
+#lot.lot-band{height:520vh}
+#lot.lot-band #lot-stage{top:58px}
+#lot.lot-band #lot-tag{top:10px;right:10px}
+#lot.lot-band #lot-shade{display:none}
+#lot.lot-band #lot-cap{top:calc(58px + var(--lbh) + 14px);bottom:auto;left:14px;right:14px;width:auto}
+#lot.lot-band #lot-end{top:calc(58px + var(--lbh) + 22px);bottom:auto;left:16px;right:16px;text-shadow:none}
+#lot.lot-band #lot-end .lot-price{font-size:clamp(56px,17vw,96px)}
+#lot.lot-band.lot-over #lot-cap{top:auto;bottom:22px;left:14px;right:auto;width:min(400px,calc(100vw - 28px))}
+#lot.lot-band.lot-over #lot-end{top:auto;bottom:26px;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+#lot.lot-band.lot-over #lot-shade{display:block;top:58px;bottom:auto;height:var(--lbh)}
+/* the film (lotfilm.html, recorded frame by frame): one screen, bigger words, the white logo over it */
+html.lot-film,html.lot-film body{margin:0;background:#0d0f10;overflow:hidden}
+html.lot-film #lot{height:100vh}
+html.lot-film #lot-cap{animation:none;transform:scale(1.34);transform-origin:left bottom;left:3.4vw;bottom:8.2vh}
+html.lot-film #lot-end{left:4.4vw;bottom:7.4vh;max-width:none}
+html.lot-film #lot-end .lot-price{font-size:13vh}html.lot-film #lot-end .sub{font-size:2.8vh;margin-top:2vh;max-width:none}
+html.lot-film #lot-end .act,html.lot-film #lot .progress,html.lot-film #lot-film{display:none}
+html.lot-film #lot-tag{top:5.4vh;right:3.6vw;font-size:1.25vh;padding:.8vh 1.3vh}
+.lot-wm{position:fixed;right:3.6vw;bottom:5.4vh;height:15vh;width:auto;opacity:.5;filter:drop-shadow(0 .25vh .7vh rgba(0,0,0,.28));z-index:5}
+@media (prefers-reduced-motion:reduce){#lot-cap.in{animation:none}}

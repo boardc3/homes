@@ -4,6 +4,7 @@ import '@fontsource/fraunces/600.css';
 import './style.css';
 import { stages, dims, fmt } from './scene.js';
 import { initStory } from './story.js';
+import { initLot } from './lotstory.js';
 import { initMore } from './more.js';
 import { initFinishes } from './finishes.js';
 import north from './data/elev_north.svg?raw';
@@ -14,6 +15,7 @@ import floorplan from './data/floorplan.svg?raw';
 const $ = (id) => document.getElementById(id);
 
 initStory();
+initLot();
 initMore();
 initFinishes();
 

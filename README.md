@@ -11,13 +11,17 @@ One guided scroll story, then the technical set:
    walls with doors, roofs, the brick wall with its two walk-through arches), chapter 4 a crossfade into the photoreal
    rendering made from the exact same camera (`CAM_A` = `refs/v5_A_lake_ne.png`): Laguna Beach by day, then sunset, or
    the mountain lake by day, then blue hour.
-2. **Spaces (right-scroll)** (`src/more.js`): eight finished views, each with a key plan of its camera: Laguna at sunset,
+2. **On a real lot** (`src/lotstory.js`, just below the hero): the owner's two site photographs, the clearing at golden
+   hour, two houses built in it with the same steps as the hero (one red brick, one travertine), then a push in to one
+   finished home. Scroll drives it; the camera moves are frame sequences, the build is live three.js, and two short
+   living loops (wind in the grass) play under the build and under the last frame. A button opens the 27 s film.
+3. **Spaces (right-scroll)** (`src/more.js`): eight finished views, each with a key plan of its camera: Laguna at sunset,
    the walk-through arch, living room, kitchen, bedroom, a suburban street, a backyard, the lake at blue hour.
-3. **Finishes** (`src/finishes.js`): sixteen finish studies (four places × four corners), each a different brick, stone
+4. **Finishes** (`src/finishes.js`): sixteen finish studies (four places × four corners), each a different brick, stone
    and tile palette, in a filterable grid with a lightbox.
-4. **Price**, **3D model** (`src/viewer.js`: Frame / Finished, drag to turn, preset views including the arch),
+5. **Price**, **3D model** (`src/viewer.js`: Frame / Finished, drag to turn, preset views including the arch),
    **Film** (21.4 s, rendered frame by frame from the model: `film.html` + `src/film.js`, recorded with `tools/rec.py`).
-5. **Plan** (`tools/floorplan.py` → `src/data/floorplan.svg`: walls, glass, doors and swings, the brick wall with its
+6. **Plan** (`tools/floorplan.py` → `src/data/floorplan.svg`: walls, glass, doors and swings, the brick wall with its
    doorway and arches, furniture to scale), **elevations**, **roofs**, **numbers**: all generated from the model.
 
 ## The design
@@ -69,6 +73,34 @@ ffmpeg -y -framerate 24 -i /tmp/frames/f%04d.jpg -c:v libx264 -preset veryfast -
 ```
 
 - Media under `/media/` is served with a one-year immutable cache: bump the filename (`-v6`…) on every change.
+
+## The lot film and the lot section
+
+Everything is locked to one camera, `src/lotcam.js` (a phone at eye height in the clearing), and one site plate.
+
+- **Stills.** `lot.html` + `src/lot.js` draw the 3D massing of both houses over the empty golden-hour plate
+  (`refs/lot/plate_full.jpg`); nano_banana_pro at 4K is locked to that massing plus an approved photo of the design, so
+  the rooms land where the plan puts them (bedrooms in the wide wing, living room behind the patio). The close-up of the
+  brick house is rendered the same way from a crop of the massing, then pasted back into the wide frame, so the wide
+  and the close-up show the identical house. References are on the `lot` branch under `refs/lot/`.
+- **Clips** (Kling 3.0, start and end frame given, so each lands exactly on its still): photo 1 → photo 2, photo 2 →
+  golden hour, the living plate, the push in from two homes to one (4K), the living close-up (4K).
+  `python3 tools/lotclip_qc.py NAME URL START END [lock region]` downloads a clip into `lotwork/` (git-ignored),
+  extracts its frames and scores how exactly it starts and lands (edge agreement) and whether a locked shot drifted.
+- **Build.** `src/lotbuild.js` is the hero build drawn twice with the lot camera: stake-out, the ten frame steps,
+  deck, glass, roofs, feature wall.
+- **Film** (`public/media/homable-lot-film-v1.mp4`, 27 s, white HOMABLE logo throughout): `lotfilm.html` is the site's
+  lot section on one screen, driven by the clock. Re-record (dev server on :4175, clips already in `lotwork/`):
+
+```
+python3 tools/build_index.py
+python3 tools/reclot.py 0 -1
+ffmpeg -y -framerate 24 -i /tmp/lotfilm/f%04d.jpg -vf scale=1600:900:flags=lanczos -c:v libx264 -preset slow -crf 25 -maxrate 4.5M -bufsize 9M -pix_fmt yuv420p -profile:v high -movflags +faststart public/media/homable-lot-film-v2.mp4
+```
+
+- **Site assets.** `python3 tools/lotweb.py` writes the scroll frame sequences (`public/media/lot-v1/`, 97 frames in two
+  sizes) and the two seamless living loops. Frame counts must match `WEB_SEQ` in `src/lotstory.js`. Restart the dev
+  server after adding files to `public/`: Vite lists that folder once, at start.
 
 ## Search and link previews
 
