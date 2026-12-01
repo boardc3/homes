@@ -104,21 +104,32 @@ ffmpeg -y -framerate 24 -i /tmp/lotfilm/f%04d.jpg -vf scale=1600:900:flags=lancz
 
 ## The overview film
 
-`masters/HOMABLE-overview-30s.mp4` (29.8 s, 1080p, no sound): everything in one cut, with a pop-up card on every beat.
+`masters/HOMABLE-overview-30s.mp4` (30.0 s, 1080p, with sound): everything in one cut, with a pop-up card on every beat.
 The logo as a sign on brick → it lies down as the staked footprint → the ten frame steps and the four enclosure layers
 (the hero build, driven by the clock, with the running tube and floor-area counters) → Laguna, day into sunset (a
-Kling time-lapse between the two approved stills) → the plan → inside → six of the sixteen finishes → lake, street,
+Kling time-lapse between the two approved stills) → the plan → inside → eight of the sixteen finishes → lake, street,
 backyard → two homes on the real lot → the price. It never mentions a website: no address, no "scroll", no "above".
 
 - `reel.html` + `src/reel.js`: the timeline (`S`), the pop-up schedule (`EV`) and the copy are at the top of `reel.js`.
   `initStory({ preview, center, shift })` draws the build; `shift` slides it aside to make room for the cards.
+- The film runs on a bar grid: 100 BPM in four, a downbeat every 2.4 s from 0.8 s. The frame (3.2 s), the photograph
+  (12.8), the plan (15.2), the finishes (20.0), the other settings (22.4), the lot (24.8) and the price (27.2) each open
+  a bar; every build step takes one beat.
+- Sound, `tools/reelmix.py`: the score (a 31 s instrumental at the same tempo) is laid on the film in whole bars, so its
+  accent opens the frame, its drop is the photograph and its final hit is the price. On top, all quiet: a reversed swell
+  into the first chord, a whoosh as the sign lies down, one soft tick per build step, a rising whoosh into the
+  photograph, a reverb tail under the price. Mastered to -14 LUFS, true peak under -1 dBFS. The script prints its own
+  checks: every film beat against the score's onsets, the level bar by bar, each splice, each effect against the music.
+- The raw sounds are in `lotwork/audio/` and not in the repo (licensed for use in the film, not for redistribution);
+  `prompts/lot.md` lists where each came from.
 - Needs the frame sequences `TLa`, `C4k` and `D4k` in `lotwork/frames/` (see `prompts/lot.md`). `reel.html?lapse=none`
   falls back to a plain cross-fade from day to sunset.
-- Re-record (dev server on :4175):
+- Re-record and re-mix (dev server on :4175):
 
 ```
 python3 tools/recpage.py reel.html __rf /tmp/reelf 0 -1
-ffmpeg -y -framerate 24 -i /tmp/reelf/f%04d.jpg -c:v libx264 -preset slow -crf 20 -maxrate 10M -bufsize 20M -pix_fmt yuv420p -profile:v high -movflags +faststart masters/HOMABLE-overview-30s.mp4
+python3 tools/reelcues.py
+python3 tools/reelmix.py /tmp/reelf masters/HOMABLE-overview-30s.mp4
 ```
 
 ## Search and link previews

@@ -20,8 +20,13 @@ const two = (n) => String(n).padStart(2, '0');
 const W = 1920, H = 1080, qs = new URLSearchParams(location.search);
 
 /* ---------------------------------------------------------------- timeline, seconds */
-const S = { ground: 1.9, frame: 3.2, enc: 9.2, settle: 11.6, lapse: 12.8, plan: 15.0, inside: 16.2, fin: 19.8, any: 21.9, lot: 24.3, end: 26.8 };   // lot → end is 2.5 s: the push-in at exactly twice its speed
-const T = 29.8, STEP = (S.enc - S.frame) / (N - 1), ESTEP = (S.settle - S.enc) / 4;
+// The score runs at 100 BPM in four: one beat every 0.6 s, a bar every 2.4 s, with the first downbeat at 0.8 s, as the sign starts to press flat.
+// Every section below starts on a downbeat or on beat three: the frame (3.2), the photograph (12.8), the plan (15.2), the finishes (20.0), the other
+// settings (22.4), the lot (24.8) and the price (27.2) all open a bar. Each frame step and enclosure layer takes one beat, the inside shots a beat
+// and a half, the finishes half a beat. lot → end is 2.5 s, the push-in at exactly twice its speed, so the price starts to fade in on the downbeat.
+const BEAT = .6, BEAT0 = .2, BAR0 = .8;
+const S = { ground: 1.9, frame: 3.2, enc: 9.2, settle: 11.6, lapse: 12.8, plan: 15.2, inside: 16.4, fin: 20.0, any: 22.4, lot: 24.8, end: 27.3 };
+const T = 30.0, STEP = (S.enc - S.frame) / (N - 1), ESTEP = (S.settle - S.enc) / 4;
 const KN = [[0, 0], [S.ground, 0], [2.9, TL.P_LOGO], [S.frame, TL.P_FRAME0], [S.enc, TL.P_FRAME1], [S.settle, TL.P_ENC1], [S.lapse, TL.P_REAL1], [S.plan, TL.P_DUSK1]];
 function prog(t) {
   for (let i = 0; i < KN.length - 1; i++) { const [t0, p0] = KN[i], [t1, p1] = KN[i + 1]; if (t <= t1) return p0 + (p1 - p0) * clamp((t - t0) / (t1 - t0)); }
@@ -48,9 +53,10 @@ const FRAME_NOTE = [
 const ENC_T = [['Deck', 'Porcelain pavers, all the way round.'], ['Glass', 'On every outside wall.'], ['Roofs', 'A gable, a shed and deep overhangs.'], ['The brick wall', '40 in. thick, an arch at each end.']];
 const INSIDE = [['walk', 'Through the wall', 'The deck runs right through an arch.'], ['living', 'Living room', 'One room under the gable, glass on three sides.'],
   ['kitchen', 'Kitchen and dining', 'A full kitchen along the brick wall.'], ['bedroom', 'Two bedrooms', 'Each with its own door off the hall.']];
-const FIN = [[1, 'Limestone wall', 'Laguna Beach'], [6, 'Red brick wall', 'Mountains'], [11, 'Fieldstone wall', 'Autumn woods'], [16, 'Pale gray-white brick wall', 'Finger Lakes'], [3, 'Travertine wall', 'Laguna Beach'], [7, 'Basalt wall', 'Mountains']];
+const FIN = [[1, 'Limestone wall', 'Laguna Beach'], [6, 'Red brick wall', 'Mountains'], [11, 'Fieldstone wall', 'Autumn woods'], [16, 'Pale gray-white brick wall', 'Finger Lakes'], [3, 'Travertine wall', 'Laguna Beach'], [7, 'Basalt wall', 'Mountains'],
+  [10, 'Clinker brick wall', 'Autumn woods'], [14, 'Charcoal brick wall', 'Finger Lakes']];
 const ANY = [['lake-dusk', 'By a mountain lake', 'It stands on its own steel legs.'], ['street', 'On an ordinary street', 'It fits an ordinary lot.'], ['backyard', 'In your own backyard', 'Room for a parent, a grown kid, a tenant.']];
-const D_IN = (S.fin - S.inside) / INSIDE.length, D_FIN = (S.any - S.fin) / FIN.length, D_ANY = (S.lot - S.any) / ANY.length;
+const D_IN = (S.fin - S.inside) / INSIDE.length, D_FIN = (S.any - S.fin) / FIN.length, ANY_T = [0, .9, 1.8, S.lot - S.any];
 
 const EV = [{ t0: S.ground, g: 'ground', k: '01 · Ground', t: 'Any lot will do.', n: 'Staked out: 50 ft 6 in. by 33 ft.' }];
 for (let s = 1; s < N; s++) {
@@ -62,7 +68,7 @@ EV.push({ t0: S.settle + .55, g: 'place', k: '04 · Place', t: 'Laguna Beach', n
 EV.push({ t0: S.plan, g: 'plan', k: '05 · Plan', t: `${fmt(dims.gray)} sq ft indoors`, n: 'Two bedrooms and one long living room.' });
 INSIDE.forEach(([, t, n], i) => EV.push({ t0: S.inside + i * D_IN, g: 'inside', k: '06 · Inside', t, n }));
 FIN.forEach(([, wall, place], i) => EV.push({ t0: S.fin + i * D_FIN, g: 'fin', k: '07 · Finishes', t: 'Brick, stone and tile.', n: 'Sixteen palettes. Nothing to sand, stain or seal.', c: [`${wall} · ${place}`], hold: i > 0 }));
-ANY.forEach(([, t, n], i) => EV.push({ t0: S.any + i * D_ANY, g: 'any', k: '08 · Anywhere', t, n }));
+ANY.forEach(([, t, n], i) => EV.push({ t0: S.any + ANY_T[i], g: 'any', k: '08 · Anywhere', t, n }));
 EV.push({ t0: S.lot, g: 'lot', k: '09 · A real lot', t: 'Two homes, one clearing.', n: 'Red brick on the left, travertine on the right.' });
 const CHIPPED = new Set(['frame', 'fin']);
 
@@ -71,7 +77,7 @@ const SHOTS = [];
 const add = (t0, dur, url, o) => SHOTS.push({ t0, t1: t0 + dur, url, z0: 1.03, z1: 1.075, x0: 0, x1: 0, xf: .1, ...o });
 INSIDE.forEach(([n], i) => add(S.inside + i * D_IN, D_IN, M(n), [{ xf: .16, x0: -.006, x1: .006 }, { z0: 1.075, z1: 1.03 }, { x0: .006, x1: -.006 }, { z0: 1.07, z1: 1.025 }][i]));
 FIN.forEach(([n], i) => add(S.fin + i * D_FIN, D_FIN, M(`finish-${two(n)}`), { xf: i ? 0 : .1, z0: 1.02 + .045 * i / FIN.length, z1: 1.02 + .045 * (i + 1) / FIN.length }));
-ANY.forEach(([n], i) => add(S.any + i * D_ANY, D_ANY, M(n), [{ z0: 1.02, z1: 1.065 }, { z0: 1.07, z1: 1.03, x0: -.005, x1: .005 }, { z0: 1.025, z1: 1.07 }][i]));
+ANY.forEach(([n], i) => add(S.any + ANY_T[i], ANY_T[i + 1] - ANY_T[i], M(n), [{ z0: 1.02, z1: 1.065 }, { z0: 1.07, z1: 1.03, x0: -.005, x1: .005 }, { z0: 1.025, z1: 1.06 }][i]));
 const shotOp = (s, t, a = 1) => { const u = clamp((t - s.t0) / (s.t1 - s.t0)); return { url: s.url, a, z: s.z0 + (s.z1 - s.z0) * u, x: s.x0 + (s.x1 - s.x0) * u }; };
 // a frame of a sequence; `blend` mixes the two nearest frames (right for the locked-off time-lapse, wrong for a camera move, which would ghost)
 const seqOps = (name, f, a = 1, z = 1, blend = true) => { f = clamp(f / 120) * 120; if (!blend) return [{ url: fr(name, Math.round(f)), a, z }];
@@ -143,6 +149,7 @@ function popUp(t) {
 }
 
 window.__total = T;
+window.__cues = { T, BEAT, BEAT0, BAR0, S, cards: EV.map((e) => ({ t: +e.t0.toFixed(3), g: e.g, title: e.t })), cuts: SHOTS.map((x) => +x.t0.toFixed(3)) };   // tools/reelmix.py reads this
 window.__rf = async (t) => {
   // the opening: the sign presses flat, the brick gives way to paper, the camera settles
   const depth = 1 - smooth((t - .75) / .5), brickA = 1 - smooth((t - 1.05) / .7), ink = smooth((t - 1.1) / .65);

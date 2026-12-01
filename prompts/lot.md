@@ -57,3 +57,24 @@ The two stills sit about 9 px apart at 1080p, so the clip drifts by that much ov
 U=https://d8j0ntlcm91z4.cloudfront.net/user_30NKBQ4uWUNRJf5wiWDTDHQwpL6
 python3 tools/lotclip_qc.py TLa $U/hf_20261201_224757_a25ef913-e6da-4b59-84bf-20e3b5543f44.mp4 refs/reel/laguna-day_16.jpg refs/reel/laguna-dusk_16.jpg
 ```
+
+## The overview film's sound (1 Dec 2026)
+
+Score: `elevenlabs_music_v2_5`, 31 s, instrumental, job `98d68034-8589-4a65-b6f8-ddeb3f911f61` (used; kept as
+`lotwork/audio/music_a.mp3`). Brief: 100 BPM, 4/4, D major; felt piano, warm pad, muted plucks, soft kick, upright
+bass; a quiet build to 0:12, the full arrangement from 0:13, a final chord at 0:27. Measured: 100.006 BPM, every
+downbeat within 3 ms of a straight line, thirteen bars: intro chord (1), quiet pulse (2 to 4), accent (5), quiet (6),
+lift (7), turnaround with a riser (8), full band (9 to 12), final hit (13). The film uses bars 1, 5 to 10, 9 to 13.
+
+A second take with the structure spelled out bar by bar (job `f4e8e107-0d4f-4b52-a758-9087eb37ed87`) came back flat
+(loudness range 1.9 LU, a chord every 3 s against a 2.4 s bar): not used.
+
+Sound effects, Epidemic Sound through Higgsfield (`search_sound_effects`, `download_sound_effect`; one download per
+track per delivered version of the film):
+
+| File in `lotwork/audio/sfx/` | Id | Title | Used for |
+| --- | --- | --- | --- |
+| `whoosh_soft_airy` | `073cf199-3d1b-4a67-9128-a5abd13870ff` | Designed, Whoosh, Soft Airy | the sign lies down |
+| `whoosh_airy_clean` | `89724499-5922-4782-883c-918c941346fb` | Swooshes, Whoosh, Airy, Clean, Short, Light, Crisp | into the photograph |
+
+The ticks, the reversed swell and the reverb tail are made in `tools/reelmix.py`.
