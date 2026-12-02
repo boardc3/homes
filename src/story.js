@@ -1,7 +1,7 @@
 // Scroll-driven story: bare ground → steel frame → enclosure → a real place in the wild.
 // Everything is a pure function of scroll progress, so scrolling up un-builds just as smoothly.
 import * as THREE from 'three';
-import { buildModel, hexGeo, stages, dims, N, fmt } from './scene.js';
+import { buildModel, bake, hexGeo, stages, dims, N, fmt } from './scene.js';
 import LOGO from './data/logo.json';
 import bo from './data/buildout.json';
 
@@ -51,7 +51,10 @@ function camAt(p) {
 export function initStory(opt = {}) {
   const DUM = document.createElement('div');                 // stands in for page furniture the preview page doesn't have
   const $ = (id) => document.getElementById(id) || DUM;
-  const sec = document.getElementById('story');
+  const sec = document.getElementById('story'), stick = sec && sec.querySelector('.sticky');
+  // the height everything is laid out to: the pinned box's own (100svh), which does not change when a phone's toolbar slides away mid-scroll
+  const viewH = () => (!opt.preview && stick && stick.offsetHeight) || innerHeight;
+  let vw0 = 0, vh0 = 0;
   const box = document.getElementById('stage-box');
   const canvas = document.getElementById('story-canvas');
   if (!document.getElementById('morph')) canvas.insertAdjacentHTML('afterend',
@@ -68,6 +71,7 @@ export function initStory(opt = {}) {
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  if (window.__dbg) (window.__gl = window.__gl || []).push(renderer);               // tests read renderer.info from here
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(30, 16 / 9, 10, 20000);
   scene.add(new THREE.HemisphereLight(0xffffff, 0xb8b2a2, 1.05));
@@ -75,6 +79,7 @@ export function initStory(opt = {}) {
   const fill = new THREE.DirectionalLight(0xffffff, .35); fill.position.set(600, 300, -400); scene.add(fill);
   const grid = new THREE.GridHelper(4000, 34, 0xb4af9f, 0xd7d2c4); grid.position.y = -.8; scene.add(grid);
   const m = buildModel(); scene.add(m.root);
+  for (const pp of m.per) pp.bake = bake(m.root, pp.items.map((it) => { it.key = it.base.getHexString() + (it.flat ? 'k' : ''); return it; }));   // a finished stage is drawn merged
 
   // footprint stake-out
   const W = dims.xmax - dims.xmin, D = dims.ymax - dims.ymin;
@@ -126,7 +131,7 @@ export function initStory(opt = {}) {
 
   // enclosure layers (same geometry as the photoreal references)
   const ENC_COL = { wall: '#ece8e0', deck: '#d6d0c4', floor: '#ece7dc', spine: '#9b3e2b', roof: '#4f5357', glass: '#9fc4d6', door: '#26272a', idoor: '#f1efe9' };
-  const layers = ENC.map(() => []);
+  const layers = ENC.map(() => []), order = [];
   for (const it of bo) {
     const li = ENC.findIndex((L) => L.kinds.includes(it.c)); if (li < 0) continue;
     const geo = hexGeo(it.v), glass = it.c === 'glass';
@@ -134,15 +139,16 @@ export function initStory(opt = {}) {
     const lmat = new THREE.LineBasicMaterial({ color: 0x111111, transparent: true, opacity: 0 });
     const g = new THREE.Group(); g.add(new THREE.Mesh(geo, mat)); g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), lmat));
     g.visible = false; scene.add(g);
-    layers[li].push({ g, mat, lmat, glass, drop: it.c === 'roof' || it.c === 'spine' });
+    const part = { g, mat, lmat, glass, drop: it.c === 'roof' || it.c === 'spine', key: it.c, blend: glass, li }; layers[li].push(part); order.push(part);
   }
+  { const baked = bake(scene, order); layers.forEach((L, li) => { L.bake = baked.filter((B) => B.part.li === li); }); }
   const STEEL = new THREE.Color('#1b1d20');
   const tmp = new THREE.Color();
 
   /* ---------- sizing: one virtual 16:9 frame, cover-fit on wide screens, banded on tall ones */
   let fw = 16, fh = 9, ox = 0, oy = 0, bw = 16, bh = 9;
   function layout() {
-    const vw = innerWidth, vh = innerHeight, wide = vw / vh >= 1.15;
+    const vw = innerWidth, vh = viewH(), wide = vw / vh >= 1.15; vw0 = vw; vh0 = vh;
     document.documentElement.classList.toggle('tall', !wide);
     if (wide) { bw = vw; bh = vh; } else { bw = vw; bh = Math.round(Math.min(vw * 9 / 16 * 1.5, vh * .46)); }
     box.style.width = bw + 'px'; box.style.height = bh + 'px';
@@ -160,10 +166,10 @@ export function initStory(opt = {}) {
   const CH = [0, P_FRAME0, P_FRAME1, P_REAL0];
   chapters.forEach((b, i) => b.onclick = () => scrollToP(CH[i] + (i === 0 ? 0 : .012)));
   function scrollToP(p) {
-    const top = sec.offsetTop + p * (sec.offsetHeight - innerHeight);
+    const top = sec.offsetTop + p * (sec.offsetHeight - vh0);
     scrollTo({ top, behavior: 'smooth' });
   }
-  let lastKey = '';
+  let lastKey = '', lastCi = -1;
   function caption(p) {
     let kick, title, note, chips = [];
     const two = (n) => String(n).padStart(2, '0');
@@ -184,8 +190,8 @@ export function initStory(opt = {}) {
     if (key === lastKey) return; lastKey = key;
     $('cap-k').textContent = kick; $('cap-t').textContent = title; $('cap-n').textContent = note;
     $('cap-c').innerHTML = chips.map((c) => `<span>${c}</span>`).join('');
-    const cap = $('cap'); cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
-    const ci = p < P_FRAME0 ? 0 : p < P_FRAME1 ? 1 : p < P_REAL0 ? 2 : 3;
+    const ci = p < P_FRAME0 ? 0 : p < P_FRAME1 ? 1 : p < P_REAL0 ? 2 : 3, cap = $('cap');
+    if (ci !== lastCi) { lastCi = ci; cap.dataset.ch = ci; cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in'); }   // the card arrives once a chapter; inside a chapter the words just change
     chapters.forEach((b, i) => { b.classList.toggle('on', i === ci); b.classList.toggle('done', i < ci); });
   }
 
@@ -196,7 +202,12 @@ export function initStory(opt = {}) {
     // steel: build-up per stage, then diagram colours turn to black steel
     m.per.forEach((pp, si) => {
       if (si === 0) return;
-      const t0 = stageStart(si), n = pp.items.length;
+      const t0 = stageStart(si), n = pp.items.length, done = p >= t0 + SPAN;
+      if (done !== pp.done) { pp.done = done; for (const B of pp.bake) B.mesh.visible = B.lines.visible = done; if (done) for (const it of pp.items) it.g.visible = false; }
+      if (done) {                                                           // the whole stage is in: one mesh a colour
+        for (const B of pp.bake) { B.mat.opacity = 1; B.lmat.opacity = .9 * (1 - .6 * encK); tmp.copy(B.part.base); if (!B.part.flat) tmp.lerp(STEEL, encK); B.mat.color.copy(tmp); }
+        return;
+      }
       pp.items.forEach((it, k) => {
         const a = clamp(((p - t0) / SPAN - (n > 1 ? k / (n - 1) * .55 : 0)) / .45), e = ease(a);
         it.g.visible = a > .002;
@@ -211,7 +222,12 @@ export function initStory(opt = {}) {
     });
     // enclosure layers
     layers.forEach((L, li) => {
-      const t0 = P_FRAME1 + li * ENC_SPAN, n = L.length;
+      const t0 = P_FRAME1 + li * ENC_SPAN, n = L.length, done = p >= t0 + ENC_SPAN;
+      if (done !== L.done) {
+        L.done = done; if (done) for (const o of L) o.g.visible = false;
+        for (const B of L.bake) { B.mesh.visible = B.lines.visible = done; B.mat.opacity = B.part.glass ? .5 : 1; B.lmat.opacity = B.part.glass ? .25 : .55; }
+      }
+      if (done) return;
       L.forEach((o, k) => {
         const a = clamp(((p - t0) / ENC_SPAN - (n > 1 ? k / (n - 1) * .4 : 0)) / .6), e = ease(a);
         o.g.visible = a > .002; if (!o.g.visible) return;
@@ -252,20 +268,22 @@ export function initStory(opt = {}) {
   }
 
   function progress() {
-    const r = sec.getBoundingClientRect(), len = sec.offsetHeight - innerHeight;
+    const r = sec.getBoundingClientRect(), len = sec.offsetHeight - vh0;
     return clamp(-r.top / len);
   }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function tick() {
+  let then = 0;
+  function tick(now) {
     requestAnimationFrame(tick);
+    const dt = Math.min(.1, Math.max(.001, (now - then) / 1000)); then = now;
     target = progress();
     if (shown < 0 || reduce) shown = target;
-    else shown += (target - shown) * .2;
+    else shown += (target - shown) * (1 - Math.exp(-dt / .07));          // a short glide after the scroll, the same at any refresh rate
     if (Math.abs(target - shown) < .0004) shown = target;
     if (shown !== tick.last || dirty) { draw(shown); tick.last = shown; dirty = false; }
   }
   layout();
   if (opt.preview) return { draw, layout, logoRect, size: () => [bw, bh] };
-  addEventListener('resize', layout);
-  tick();
+  addEventListener('resize', () => { if (innerWidth !== vw0 || viewH() !== vh0) layout(); });
+  requestAnimationFrame(tick);
 }

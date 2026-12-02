@@ -40,4 +40,28 @@ export function buildModel() {
 }
 
 
+// Finished parts are drawn merged. While a part is being placed it is its own mesh and its own edge lines (two draw calls a part, sorted
+// back to front by three.js); once a whole stage or layer is in, the page shows one mesh and one set of lines for all its parts that
+// share a material instead, so a finished house is a few dozen draw calls, not several hundred. Draw order is pinned so the picture is
+// the one sorting gives: merged solid faces first, then parts still being placed, then merged edges, then glass (merged or not) and its edges.
+//   parts: [{ g: Group(mesh, lines), mat, lmat, key, blend }]  →  [{ mesh, lines, mat, lmat, part }]   (blend = see-through; part = the first of its kind)
+export function bake(parent, parts) {
+  const kinds = new Map();
+  for (const pt of parts) {
+    if (!kinds.has(pt.key)) kinds.set(pt.key, []); kinds.get(pt.key).push(pt);
+    if (pt.blend) { pt.g.children[0].renderOrder = 2; pt.g.children[1].renderOrder = 3; }
+  }
+  const join = (ps, child) => {
+    const arrs = ps.map((pt) => pt.g.children[child].geometry.getAttribute('position').array), out = new Float32Array(arrs.reduce((n, a) => n + a.length, 0));
+    let o = 0; for (const a of arrs) { out.set(a, o); o += a.length; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(out, 3)); return g;
+  };
+  return [...kinds.values()].map((ps) => {
+    const geo = join(ps, 0); geo.computeVertexNormals();
+    const mat = ps[0].mat.clone(), lmat = ps[0].lmat.clone(), mesh = new THREE.Mesh(geo, mat), lines = new THREE.LineSegments(join(ps, 1), lmat);
+    mesh.renderOrder = ps[0].blend ? 2 : -2; lines.renderOrder = ps[0].blend ? 3 : 1; mesh.visible = lines.visible = false; parent.add(mesh, lines);
+    return { mesh, lines, mat, lmat, part: ps[0] };
+  });
+}
+
 export { P3, hexGeo };

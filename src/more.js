@@ -1,6 +1,6 @@
-// "Keep going →": after the story's final shot, vertical scroll pans RIGHT through the finished house
-// inside and out, and in other places. Desktop: pinned track driven by scroll (+ trackpad sideways swipes,
-// arrow keys, buttons, settle-to-nearest). Phones: a native swipe carousel with snap.
+// "Keep going →": vertical scroll pans RIGHT through the finished house inside and out, and in other places.
+// Desktop: a pinned track driven by scroll, about a third of a screen of scroll a picture, each picture held while the
+// scroll passes it (+ trackpad sideways swipes, arrow keys, buttons). Phones: a native swipe carousel with snap.
 // [image, title, subtitle, camera]  — cameras are the exact model cameras each rendering was made from
 const CAM = {
   A: [[1022.5, 1027.5], [252.5, 147.5], 66], W: [[95, 318], [331, 268], 96], N: [[-380, 760], [290, 150], 66], S: [[-430, -560], [270, 150], 66],
@@ -54,27 +54,23 @@ export function initMore() {
   const setCur = (i) => { if (i === cur) return; cur = i; $('mcount').textContent = `${String(i + 1).padStart(2, '0')} / ${N}`; };
   $('mprev').onclick = () => goSlide(cur - 1); $('mnext').onclick = () => goSlide(cur + 1);
   $('mcount').textContent = `01 / ${N}`;
-  let shown = 0, settle = 0;
-  function frame() {
+  let shown = 0, then = 0;
+  function frame(now) {
     requestAnimationFrame(frame);
+    const dt = Math.min(.1, Math.max(.001, (now - then) / 1000)); then = now;
     if (tall()) { track.style.transform = ''; return; }
     const r = sec.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
-    const t = prog() * (N - 1); shown += (t - shown) * .18; if (Math.abs(t - shown) < .001) shown = t;
+    // Each picture holds for the first and last fifth of its stretch of scroll and the move happens in between, so wherever the scroll
+    // stops it is on a picture and not between two. Nothing scrolls the page on its own: position is a pure function of scroll.
+    const raw = prog() * (N - 1), i = Math.min(N - 2, Math.floor(raw)), k = Math.min(1, Math.max(0, (raw - i - .2) / .6)), t = i + k * k * (3 - 2 * k);
+    shown += (t - shown) * (1 - Math.exp(-dt / .08)); if (Math.abs(t - shown) < .001) shown = t;
     track.style.transform = `translate3d(${-shown * innerWidth}px,0,0)`;
     imgs.forEach((im, i) => { const d = i - shown; if (Math.abs(d) < 1.5) im.style.transform = `translate3d(${d * -12}%,0,0) scale(1.12)`; });
     setCur(Math.round(shown));
     $('mbar').style.transform = `scaleX(${prog()})`;
     $('mhint').style.opacity = shown < .25 ? 1 : 0;
   }
-  frame();
-  // settle on the nearest slide when scrolling stops inside the section
-  addEventListener('scroll', () => {
-    if (tall()) return; clearTimeout(settle);
-    settle = setTimeout(() => {
-      const r = sec.getBoundingClientRect(); if (r.top > 0 || r.bottom < innerHeight) return;
-      const t = prog() * (N - 1), i = Math.round(t); if (Math.abs(t - i) > .02) goSlide(i);
-    }, 180);
-  }, { passive: true });
+  requestAnimationFrame(frame);
   // sideways trackpad swipes / shift+wheel move the track too
   sec.addEventListener('wheel', (e) => {
     if (tall()) return; const dx = e.shiftKey ? e.deltaY : e.deltaX;

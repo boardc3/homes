@@ -3,7 +3,7 @@
 // with the lot camera (src/lot.js), over a transparent background so it sits on the site photograph.
 // Everything is a pure function of b (0..1), so it can be recorded frame by frame or driven by scroll.
 import * as THREE from 'three';
-import { buildModel, hexGeo, dims, N } from './scene.js';
+import { buildModel, bake, hexGeo, dims, N } from './scene.js';
 import bo from './data/buildout.json';
 import { LOT, lotCamera, placeHouse } from './lotcam.js';
 
@@ -21,7 +21,8 @@ export function encAt(b) { return Math.min(ENC.length - 1, Math.floor((b - B_FRA
 
 export function initLotBuild(canvas, opt = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: !!opt.record });
-  renderer.setPixelRatio(opt.record ? 1 : Math.min(window.devicePixelRatio || 1, 2)); renderer.setClearColor(0x000000, 0);
+  renderer.setPixelRatio(opt.record ? 1 : Math.min((window.devicePixelRatio || 1) * (opt.sharp || 1), 2)); renderer.setClearColor(0x000000, 0);   // sharp: the page magnifies the canvas by this much at most
+  if (window.__dbg) (window.__gl = window.__gl || []).push(renderer);               // tests read renderer.info from here
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight(0xfff4e6, 0x8f8a78, 1.0));
   const sun = new THREE.DirectionalLight(0xffe2bd, 1.5); sun.position.set(-900, 700, -700); scene.add(sun);      // low, from the upper left, behind
@@ -34,15 +35,17 @@ export function initLotBuild(canvas, opt = {}) {
   const houses = LOT.houses.map((spec, hi) => {
     const grp = new THREE.Group(); placeHouse(grp, spec); scene.add(grp);
     const m = buildModel(); grp.add(m.root);
-    const layers = ENC.map(() => []);
+    for (const pp of m.per) pp.bake = bake(m.root, pp.items.map((it) => { it.key = it.base.getHexString() + (it.flat ? 'k' : ''); return it; }));   // a finished stage is drawn merged (see scene.js)
+    const layers = ENC.map(() => []), order = [];
     for (const it of bo) {
       const li = ENC.findIndex((k) => k.includes(it.c)); if (li < 0) continue;
       const geo = hexGeo(it.v), glass = it.c === 'glass', col = (spec.pal && spec.pal[it.c]) || ENC_COL[it.c];
       const mat = new THREE.MeshStandardMaterial({ color: col, roughness: .72, metalness: .05, transparent: true, opacity: 0, flatShading: true, side: THREE.DoubleSide, depthWrite: !glass });
       const lmat = new THREE.LineBasicMaterial({ color: 0x111111, transparent: true, opacity: 0 });
       const g = new THREE.Group(); g.add(new THREE.Mesh(geo, mat)); g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), lmat));
-      g.visible = false; grp.add(g); layers[li].push({ g, mat, lmat, glass, drop: it.c === 'roof' || it.c === 'spine' });
+      g.visible = false; grp.add(g); const part = { g, mat, lmat, glass, drop: it.c === 'roof' || it.c === 'spine', key: it.c, blend: glass, li }; layers[li].push(part); order.push(part);
     }
+    { const baked = bake(grp, order); layers.forEach((L, li) => { L.bake = baked.filter((B) => B.part.li === li); }); }
     // stake-out, as it reads from eye level: a stake at each corner with a flag of tape, string run between them,
     // and a second, brick-coloured string along the line of the feature wall (the same lines the hero story draws on the ground)
     const stake = new THREE.Group(); grp.add(stake);
@@ -67,7 +70,12 @@ export function initLotBuild(canvas, opt = {}) {
       const encK = smooth((b - B_FRAME1) / (B_ENC1 - B_FRAME1));
       H.m.per.forEach((pp, si) => {
         if (si === 0) return;
-        const t0 = B_STAKE + (si - 1) * SPAN, n = pp.items.length;
+        const t0 = B_STAKE + (si - 1) * SPAN, n = pp.items.length, done = b >= t0 + SPAN;
+        if (done !== pp.done) { pp.done = done; for (const B of pp.bake) B.mesh.visible = B.lines.visible = done; if (done) for (const it of pp.items) it.g.visible = false; }
+        if (done) {
+          for (const B of pp.bake) { B.mat.opacity = 1; B.lmat.opacity = .9 * (1 - .6 * encK); tmp.copy(B.part.base); if (!B.part.flat) tmp.lerp(STEEL, encK); B.mat.color.copy(tmp); }
+          return;
+        }
         pp.items.forEach((it, k) => {
           const a = clamp(((b - t0) / SPAN - (n > 1 ? k / (n - 1) * .55 : 0)) / .45), e = ease(a);
           it.g.visible = a > .002; if (!it.g.visible) return;
@@ -80,7 +88,12 @@ export function initLotBuild(canvas, opt = {}) {
         });
       });
       H.layers.forEach((L, li) => {
-        const t0 = B_FRAME1 + li * ENC_SPAN, n = L.length;
+        const t0 = B_FRAME1 + li * ENC_SPAN, n = L.length, done = b >= t0 + ENC_SPAN;
+        if (done !== L.done) {
+          L.done = done; if (done) for (const o of L) o.g.visible = false;
+          for (const B of L.bake) { B.mesh.visible = B.lines.visible = done; B.mat.opacity = B.part.glass ? .42 : 1; B.lmat.opacity = B.part.glass ? .25 : .5; }
+        }
+        if (done) return;
         L.forEach((o, k) => {
           const a = clamp(((b - t0) / ENC_SPAN - (n > 1 ? k / (n - 1) * .4 : 0)) / .6), e = ease(a);
           o.g.visible = a > .002; if (!o.g.visible) return;

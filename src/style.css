@@ -16,7 +16,7 @@ h2{font-size:clamp(32px,4.4vw,58px);letter-spacing:-.015em}h3{font-size:22px;lin
 .top nav a{text-decoration:none;color:var(--mute)}.top nav a:hover{color:var(--ink)}
 
 /* story */
-#story{position:relative;height:640vh;background:var(--paper)}
+#story{position:relative;height:400vh;background:var(--paper)}
 .sticky{position:sticky;top:0;height:100svh;overflow:hidden;background:radial-gradient(1100px 700px at 55% 45%,#faf8f2,var(--paper))}
 #stage-box{position:absolute;left:0;top:0;overflow:hidden}
 #story-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
@@ -35,8 +35,8 @@ h2{font-size:clamp(32px,4.4vw,58px);letter-spacing:-.015em}h3{font-size:22px;lin
 @keyframes capin{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}
 #cap .k{margin:0;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
 #cap .t{font-family:var(--serif,Fraunces,Georgia,serif);font-weight:600;line-height:1.08;font-size:clamp(24px,2.2vw,32px);margin:8px 0 8px;letter-spacing:-.01em}
-#cap .n{margin:0;color:#2b2f33;font-size:15px}
-#cap .c{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#cap .c:empty{display:none}
+#cap .n{margin:0;color:#2b2f33;font-size:15px;line-height:1.5;min-height:4.5em}
+#cap .c{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;min-height:25px}#cap .c:empty{display:none}#cap[data-ch="1"] .c:empty{display:flex}
 #cap .c span{font:600 11px var(--mono);letter-spacing:.04em;padding:5px 9px;border-radius:99px;border:1px solid var(--ink)}
 
 #rail{position:absolute;right:clamp(14px,2.6vw,36px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}
@@ -66,7 +66,7 @@ html.tall #rail{top:calc(58px + var(--bh) - 44px);right:8px;transform:none;flex-
 html.tall #rail span{display:none}
 html.tall #cue{bottom:auto;top:calc(58px + var(--bh) - 70px)}
 html.tall .top nav{display:none}
-html.tall #story{height:560vh}
+html.tall #story{height:360vh}
 
 /* gallery */
 .block{padding:clamp(70px,10vw,130px) clamp(16px,4vw,48px)}
@@ -159,7 +159,7 @@ html.tall .hero-logo{height:40px;margin-bottom:14px}
 footer{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.foot-logo{height:26px;width:auto}footer p{margin:0}
 
 /* ---- right-scroll: more spaces, light and places */
-#more{position:relative;height:calc(var(--n,12) * 55vh + 100vh);background:#0d0f10}
+#more{position:relative;height:calc((var(--n,8) - 1) * 34vh + 100vh);background:#0d0f10}
 .msticky{position:sticky;top:0;height:100svh;overflow:hidden}
 .mtrack{position:absolute;inset:0;display:flex;will-change:transform}
 .mslide{position:relative;flex:0 0 100vw;height:100%;margin:0;overflow:hidden;background:#0d0f10}
@@ -259,11 +259,12 @@ html.tall .mslide figcaption .ml{font-size:14px;margin-bottom:8px}
 
 /* ---- on a real lot: site photos → the clearing → two homes built → one home (src/lotstory.js) */
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-#lot{position:relative;height:600vh;background:#0d0f10}
+#lot{position:relative;height:340vh;background:#0d0f10}
 .lot-sticky{position:sticky;top:0;height:100svh;overflow:hidden;background:#0d0f10}
 #lot-stage{position:absolute;left:0;top:0;overflow:hidden;background:#0d0f10}
-#lot-frame{position:absolute}
+#lot-frame{position:absolute;will-change:transform}
 .lf{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;pointer-events:none;will-change:opacity}
+#lot-p1,#lot-p2,#lot-two{will-change:opacity,transform}#lot-p1{transform-origin:58% 46%}
 img.lf,video.lf{object-fit:cover}
 video.lf{transition:opacity .9s ease}
 #lot-shade{position:absolute;inset:auto 0 0 0;height:62%;background:linear-gradient(rgba(8,10,12,0),rgba(8,10,12,.72));opacity:0;pointer-events:none}
@@ -293,7 +294,7 @@ video.lf{transition:opacity .9s ease}
 #lot-film button{all:unset;cursor:pointer;position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(8,10,12,.55);border:1.5px solid rgba(255,255,255,.7);font-size:15px}
 #lot-film button:hover{background:#fff;color:#14171a}
 /* tall screens: the picture is a full-width band, the words sit below it (or over its foot when there is no room) */
-#lot.lot-band{height:520vh}
+#lot.lot-band{height:320vh}
 #lot.lot-band #lot-stage{top:58px}
 #lot.lot-band #lot-tag{top:10px;right:10px}
 #lot.lot-band #lot-shade{display:none}
